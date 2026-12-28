@@ -1,30 +1,41 @@
-.fila { padding: 1.25rem 0; border-bottom: 1px solid var(--linea); }
-.fila:first-of-type { padding-top: .25rem; }
+/* Luz que aparece al pasar por una publicación; no mueve el texto. */
+.fila { position: relative; isolation: isolate; padding: 1.25rem .875rem; margin-inline: -.875rem; border-bottom: 1px solid var(--linea); border-radius: 8px; }
+.fila::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--grad-superficie); box-shadow: inset 3px 0 0 var(--morado-intenso), var(--sombra); opacity: 0; transform: scale(.985); transition: opacity var(--medio) var(--curva-suave), transform var(--medio) var(--curva-salida); }
+.fila:hover::before, .fila:focus-within::before { opacity: 1; transform: none; }
 .fila .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
 .fila h2 a { color: var(--texto); text-decoration: none; }
 .fila h2 a:hover { color: var(--enlace); }
 .extracto { margin: 0; color: var(--texto-suave); }
 
-.articulo h1 { font-size: 1.75rem; }
+.articulo h1 { font-size: var(--titulo-l); }
 .volver { display: inline-block; min-height: 44px; }
-.pulso { width: 120px; height: 20px; color: var(--enlace); margin: .5rem 0 1rem; }
+.articulo .linea-pulso { margin: .5rem 0 1rem; }
 .lectura { max-width: 68ch; font-size: 1.125rem; line-height: 1.7; }
 .lectura p { margin: 0 0 1.25em; }
 
-.editor input[name=titulo] { font: 700 1.3125rem "Manrope", sans-serif; }
+.editor input[name=titulo] { font: 600 var(--titulo-s) var(--fuente-titulo); }
 .editor textarea { font-size: 1.125rem; line-height: 1.7; min-height: 45vh; }
 
-.acceso { max-width: 24rem; margin: 1.5rem auto; }
+/* ---------- Autenticación ---------- */
+.escenario .barra { background: transparent; border: 0; view-transition-name: none; }
+.escenario .contenido { max-width: 29rem; padding-block: .25rem 2rem; }
+.acceso { padding: 1.75rem 1.375rem; border: 1px solid rgb(185 128 232 / .38); border-radius: 20px; background: var(--panel); box-shadow: 0 30px 80px rgb(0 0 0 / .5), 0 0 40px rgb(139 63 199 / .22), inset 0 1px 0 rgb(255 255 255 / .08); }
+.acceso h1 { font-size: clamp(1.75rem, 1.45rem + 1.4vw, 2.125rem); }
+.acceso .entradilla { margin: 0 0 1.5rem; color: var(--texto-suave); font-family: var(--fuente-ui); }
+.acceso .linea-pulso { margin-bottom: .75rem; }
+.acceso .linea-pulso::after { background: linear-gradient(90deg, transparent, var(--panel), transparent); }
+.acceso p:last-child { margin-bottom: 0; }
 .perfil { display: flex; align-items: center; gap: 1rem; }
 .perfil > div { min-width: 0; }
 .lista-enlaces { list-style: none; padding: 0; border-top: 1px solid var(--linea); }
 .lista-enlaces a { display: block; padding: .875rem 0; border-bottom: 1px solid var(--linea); }
 
 .pestanas { display: flex; gap: .25rem; overflow-x: auto; margin-bottom: 1.25rem; border-bottom: 1px solid var(--linea); }
-.pestanas a { display: flex; align-items: center; gap: .375rem; white-space: nowrap; min-height: 44px; padding: 0 .75rem; color: var(--texto-suave); text-decoration: none; border-bottom: 3px solid transparent; overflow-wrap: normal; }
+.pestanas a { display: flex; align-items: center; gap: .375rem; white-space: nowrap; min-height: 44px; padding: 0 .75rem; color: var(--texto-suave); font: 600 var(--texto-m) var(--fuente-ui); text-decoration: none; border-bottom: 3px solid transparent; transition: color var(--medio) var(--curva-suave), border-color var(--medio) var(--curva-suave); overflow-wrap: normal; }
+.pestanas a:hover { color: var(--enlace); }
 .pestanas a[aria-current] { color: var(--enlace); border-color: currentColor; font-weight: 600; }
 
-.revision { background: var(--superficie); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+.revision { background: var(--grad-superficie); border: 1px solid var(--linea); box-shadow: var(--sombra); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
 .revision details { margin-bottom: 1rem; }
 .revision summary { cursor: pointer; min-height: 44px; color: var(--enlace); }
 .anterior { border-left: 3px solid var(--linea); padding-left: 1rem; }
@@ -36,6 +47,9 @@
 
 @media (min-width: 40rem) {
   .fila h2 { font-size: 1.5rem; }
-  .articulo h1 { font-size: 2.5rem; }
   .lectura { font-size: 1.1875rem; }
 }
+
+/* Degradado de texto: solo en encabezados destacados */
+.degradado { background: var(--grad-titulo); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (forced-colors: active) { .degradado { background: none; color: CanvasText; } }

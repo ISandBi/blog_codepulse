@@ -3,7 +3,7 @@
 {% block contenido %}
 <h1>Ser autor</h1>
 {% if not user.es_lector %}
-  <div class="vacio"><h2>Ya puedes publicar</h2><a class="boton" href="{% url 'publicaciones:escribir' %}">Escribir</a></div>
+  <div class="vacio">{% include "componentes/pulso.html" %}<h2>Ya puedes publicar</h2><a class="boton" href="{% url 'publicaciones:escribir' %}">Escribir</a></div>
 {% elif solicitud %}
   <section class="resultado">
     <p><span class="estado estado--{{ solicitud.estado }}">{{ solicitud.get_estado_display }}</span>

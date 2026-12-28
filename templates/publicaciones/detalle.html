@@ -7,7 +7,7 @@
   <p class="meta"><span class="avatar" aria-hidden="true">{{ publicacion.autor.inicial }}</span>
     <strong>{{ publicacion.autor.nombre }}</strong> {{ publicacion.publicada_en|date:"j M Y" }}
     {% if publicacion.revision_publicada.resuelta_en|date:"Ymd" != publicacion.publicada_en|date:"Ymd" %}· editado {{ publicacion.revision_publicada.resuelta_en|date:"j M Y" }}{% endif %}</p>
-  <svg class="pulso" viewBox="0 0 120 20" aria-hidden="true"><path d="M0 11h40l5-8 9 15 6-10 3 3h57"/></svg>
+  {% include "componentes/pulso.html" %}
   <div class="lectura">{{ publicacion.revision_publicada.contenido|linebreaks }}</div>
   <div class="acciones">
     {% if publicacion.autor == user and user.puede_publicar %}<a class="boton boton--secundario" href="{% url 'publicaciones:editar' publicacion.pk %}">Editar</a>{% endif %}

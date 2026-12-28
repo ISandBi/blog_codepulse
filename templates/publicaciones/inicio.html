@@ -10,7 +10,7 @@
     <p class="extracto">{{ p.revision_publicada.contenido|truncatewords:28 }}</p>
   </article>
 {% empty %}
-  <div class="vacio">
+  <div class="vacio">{% include "componentes/pulso.html" %}
     <h2>Todavía no hay publicaciones</h2>
     {% if user.puede_publicar %}<p>La primera puede ser tuya.</p><a class="boton" href="{% url 'publicaciones:escribir' %}">Escribir</a>
     {% else %}<p>Cuando alguien publique, aparecerá aquí.</p><a class="boton" href="{% url 'solicitudes:ser_autor' %}">Quiero publicar</a>{% endif %}

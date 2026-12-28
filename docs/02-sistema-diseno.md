@@ -2,39 +2,44 @@
 
 ## 1. Idea visual: "el pulso"
 
-Una línea de pulso morada marca lo vivo: la pestaña activa, lo nuevo y lo pendiente. El listado es editorial (texto protagonista, separado por líneas finas), no una pila de tarjetas. Las superficies elevadas se reservan para formularios, diálogos y revisión.
+Luz, color y profundidad en lugar de imágenes de código. Intensidad por jerarquía:
 
-## 2. Color
+| Nivel | Dónde | Recurso |
+|-------|-------|---------|
+| Alto | Login y registro | Escenario oscuro con tres luces animadas |
+| Medio | Botones, barra, paneles | Degradados y resplandor al interactuar |
+| Bajo | Listados y lectura | Dos luces tenues; el texto no se mueve |
 
-| Token | Claro | Oscuro | Uso |
-|-------|-------|--------|-----|
-| `--fondo` | #FFFFFF | #100D14 | Página |
-| `--superficie` | #F2EEF5 | #1B1522 | Formularios, paneles |
-| `--texto` | #100D14 | #F2EEF5 | Texto principal |
-| `--texto-suave` | #5E5468 | #B5AABF | Fechas, ayudas |
-| `--boton` | #7028A0 | #8B3FC7 | Fondo de botón, texto blanco |
-| `--enlace` | #7028A0 | #B980E8 | Enlaces y pestaña activa |
-| `--acento` | #922B58 | #E57BA8 | Detalles secundarios |
+La definición exacta de los tokens está en `static/css/tokens.css`.
 
-Ajuste a tu paleta: en modo oscuro, #922B58 como texto sobre #100D14 da 2.49:1 y #8B3FC7 da 3.33:1, por debajo de AA (4.5:1). Por eso el texto usa variantes claras (#E57BA8, 7.09:1; #B980E8, 6.71:1). Los originales se quedan para rellenos.
+## 2. Color y degradados
 
-Los estados llevan siempre texto e icono, nunca solo color.
+| Token | Claro | Oscuro |
+|-------|-------|--------|
+| `--fondo` | #FDFCFF | #100D14 |
+| `--superficie` | #F4EFF9 | #1A1323 |
+| `--texto` | #100D14 | #F4F0F7 |
+| `--texto-suave` | #5E5468 | #BCB0C7 |
+| `--enlace` | #7028A0 | #C99CF0 |
+| `--acento` | #922B58 | #EF8FB8 |
+
+| Degradado | Valor claro → oscuro | Uso |
+|-----------|----------------------|-----|
+| `--grad-marca` | #7028A0–#922B58 → #8B3FC7–#A8336A | Botones, avatar, contador |
+| `--grad-titulo` | morado–rosa, variantes claras en oscuro | Solo encabezados destacados |
+| `--grad-barra` | negro–morado profundo | Barra superior |
+| `--grad-superficie` | lavanda–rosado → morado muy oscuro | Paneles y hover |
+| `--luz-morada`, `--luz-rosa` | radiales translúcidos | Ambiente |
 
 ## 3. Tipografía
 
-- Títulos: **Manrope** 700 y 800.
-- Texto e interfaz: **Inter** 400 y 600.
-- Fuentes alojadas en el propio proyecto.
+| Familia | Uso |
+|---------|-----|
+| **Sora** 600/700 | Títulos y marca |
+| **Manrope** 600/700 | Navegación, botones, etiquetas |
+| **Inter** 400/600 | Lectura y texto |
 
-| Elemento | Móvil | Escritorio |
-|----------|-------|------------|
-| Título de artículo | 28px | 40px |
-| Título en listado | 21px | 24px |
-| Lectura | 18px / 1.7 | 19px / 1.7 |
-| Interfaz | 16px | 16px |
-| Secundario | 14px | 14px |
-
-Lectura con un máximo de 68 caracteres por línea. Campos de 16px o más para que iOS no haga zoom.
+Escala: 14, 16, 18, 20 px; títulos fluidos de 24–32 px y 28–44 px. Lectura a 18–19 px con interlineado 1.7 y máximo 68 caracteres. Las fuentes se alojan en el proyecto.
 
 ## 4. Pantallas (móvil primero)
 
@@ -76,19 +81,46 @@ ESCRIBIR                    REVISIÓN (admin)
 
 En tablet y escritorio la navegación pasa a una barra lateral y el contenido queda centrado.
 
-## 5. Componentes
+## 5. Movimiento
 
-Barra superior, navegación inferior o lateral, fila de publicación, botones (principal, secundario, peligro), campos con ayuda y error, diálogo de confirmación (`<dialog>`), mensajes, etiqueta de estado, estado vacío y menú de perfil.
+| Token | Valor | Uso |
+|-------|-------|-----|
+| `--rapido` | 120 ms | Presionar |
+| `--medio` | 220 ms | Hover, foco, pestañas |
+| `--entrada` | 480 ms | Contenido, avisos, cambio de página |
+| `--ambiente-a`, `--ambiente-b` | 22 s, 31 s | Deriva de las luces |
+| `--latido` | 9 s | Pulso del escenario |
+| `--curva-salida` | cubic-bezier(.22, 1, .36, 1) | Entradas |
+| `--curva-suave` | cubic-bezier(.45, 0, .25, 1) | Ambiente y color |
 
-- Áreas táctiles de al menos 44px.
-- Radio de 6px en controles y 12px en paneles.
-- Sombras solo en diálogos y menús.
-- Transiciones de 150ms, desactivadas con `prefers-reduced-motion`.
+### Microinteracciones
+
+| Componente | Respuesta |
+|------------|-----------|
+| Botón | Cambia el degradado, sube 1 px y se hunde al presionar; gira un indicador al enviar |
+| Campo | Borde y halo al enfocar; verde o rosa al validar |
+| Navegación | El icono sube; la pestaña activa brilla |
+| Publicación | Se ilumina el fondo sin mover el texto |
+| Estado pendiente | El icono respira |
+| Aviso y diálogo | Aparecen con un desplazamiento corto |
+| Línea de pulso | Un destello la recorre |
+
+Reglas: solo se animan `transform` y `opacity` en bucles continuos; sin rebotes; con `prefers-reduced-motion` no hay animaciones y todo sigue funcionando. La transición entre páginas usa View Transitions y, donde el navegador no la admite, se navega normal.
+
+## 6. Autenticación
+
+El escenario es oscuro en los dos temas; el panel del formulario sí cambia (claro u oscuro). El registro invierte la iluminación para que el rosa tome protagonismo.
+
+## 7. Componentes y accesibilidad
+
+- Áreas táctiles de al menos 44 px.
 - Foco visible con teclado.
+- Los estados llevan texto e icono, no solo color.
+- Contraste AA en texto, también sobre los degradados.
 
-## 6. Modo claro y oscuro
+## 8. Modo claro y oscuro
 
 1. La primera vez se sigue la preferencia del sistema.
 2. El selector guarda la elección en `localStorage`.
-3. Un script mínimo en `<head>` aplica `data-tema` antes de pintar, para evitar el parpadeo.
-4. El CSS solo cambia los tokens; los componentes no se duplican.
+3. Un script mínimo en `<head>` aplica `data-tema` antes de pintar.
+4. El CSS cambia los tokens; los componentes no se duplican.

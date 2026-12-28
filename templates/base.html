@@ -9,9 +9,11 @@
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   <link rel="stylesheet" href="{% static 'css/componentes.css' %}">
   <link rel="stylesheet" href="{% static 'css/pantallas.css' %}">
+  <link rel="stylesheet" href="{% static 'css/motion.css' %}">
   <script src="{% static 'js/app.js' %}" defer></script>
 </head>
-<body class="{% if user.is_authenticated %}con-nav{% else %}sin-nav{% endif %}">
+<body class="{% if user.is_authenticated %}con-nav{% else %}sin-nav{% endif %} {% block clase_body %}{% endblock %}">
+  <div class="ambiente" aria-hidden="true"><i class="luz luz--a"></i><i class="luz luz--b"></i><i class="luz luz--c"></i></div>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   <header class="barra">
     <a class="marca" href="{% url 'publicaciones:inicio' %}">

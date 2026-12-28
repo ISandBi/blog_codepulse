@@ -44,6 +44,14 @@ class Acceso(ConUsuarios):
         respuesta = self.client.post(reverse("usuarios:entrar"), {"username": "ELI@x.mx", "password": PASSWORD})
         self.assertRedirects(respuesta, "/")
 
+    def test_recordar_sesion(self):
+        datos = {"username": "eli@x.mx", "password": PASSWORD}
+        self.client.post(reverse("usuarios:entrar"), datos)
+        self.assertTrue(self.client.session.get_expire_at_browser_close())
+        self.client.logout()
+        self.client.post(reverse("usuarios:entrar"), datos | {"recordar": "on"})
+        self.assertFalse(self.client.session.get_expire_at_browser_close())
+
     def test_bloquea_tras_cinco_fallos(self):
         url = reverse("usuarios:entrar")
         for _ in range(5):

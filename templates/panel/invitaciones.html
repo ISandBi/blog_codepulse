@@ -11,6 +11,6 @@
     {% endif %}
   </article>
 {% empty %}
-  <div class="vacio"><h2>Sin invitaciones</h2><p>Crea una y comparte el enlace con la persona que quieres sumar.</p></div>
+  <div class="vacio">{% include "componentes/pulso.html" %}<h2>Sin invitaciones</h2><p>Crea una y comparte el enlace con la persona que quieres sumar.</p></div>
 {% endfor %}
 {% endblock %}

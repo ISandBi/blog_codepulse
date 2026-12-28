@@ -1,35 +1,83 @@
+/* Sistema visual CodePulse: la única fuente de colores, tipos y movimiento. */
 @font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("../fonts/inter-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("../fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 600; font-display: swap; src: url("../fonts/manrope-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "Manrope"; font-weight: 700; font-display: swap; src: url("../fonts/manrope-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Manrope"; font-weight: 800; font-display: swap; src: url("../fonts/manrope-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-weight: 600; font-display: swap; src: url("../fonts/sora-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-weight: 700; font-display: swap; src: url("../fonts/sora-latin-700-normal.woff2") format("woff2"); }
 
 :root {
+  /* Marca */
+  --morado: #7028a0;
+  --morado-intenso: #8b3fc7;
+  --morado-profundo: #321044;
+  --negro: #100d14;
+  --rosa: #922b58;
+
+  /* Tipografía */
+  --fuente-titulo: "Sora", system-ui, sans-serif;
+  --fuente-ui: "Manrope", system-ui, sans-serif;
+  --fuente-lectura: "Inter", system-ui, sans-serif;
+  --texto-s: .875rem;
+  --texto-m: 1rem;
+  --texto-l: 1.125rem;
+  --titulo-s: 1.25rem;
+  --titulo-m: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  --titulo-l: clamp(1.75rem, 1.4rem + 2vw, 2.75rem);
+
+  /* Movimiento */
+  --curva-salida: cubic-bezier(.22, 1, .36, 1);
+  --curva-suave: cubic-bezier(.45, 0, .25, 1);
+  --rapido: 120ms;   /* presionar */
+  --medio: 220ms;    /* hover, foco */
+  --entrada: 480ms;  /* aparición de contenido */
+  --ambiente-a: 22s; /* deriva de luces */
+  --ambiente-b: 31s;
+  --latido: 9s;
+
+  /* Tema claro */
   color-scheme: light;
-  --fondo: #ffffff;
-  --superficie: #f2eef5;
-  --linea: #ddd4e4;
+  --fondo: #fdfcff;
+  --superficie: #f4eff9;
+  --linea: #ddd1e8;
   --texto: #100d14;
   --texto-suave: #5e5468;
-  --boton: #7028a0;
-  --boton-hover: #321044;
   --enlace: #7028a0;
   --acento: #922b58;
-  --peligro-fondo: #922b58;
   --exito: #1d6b43;
-  --barra: #321044;
-  --barra-texto: #ffffff;
+
+  --grad-marca: linear-gradient(120deg, #7028a0, #922b58);
+  --grad-marca-inverso: linear-gradient(120deg, #922b58, #7028a0);
+  --grad-titulo: linear-gradient(100deg, #7028a0 20%, #922b58);
+  --grad-barra: linear-gradient(110deg, #100d14, #321044 55%, #4a1650);
+  --grad-superficie: linear-gradient(160deg, #f6f0fc, #f8eef4);
+  --luz-morada: rgb(139 63 199 / .13);
+  --luz-rosa: rgb(146 43 88 / .09);
+  --sombra: 0 10px 30px rgb(50 16 68 / .10);
+  --resplandor: 0 6px 22px rgb(112 40 160 / .28);
+
+  /* Escenario de autenticación (panel) */
+  --panel: rgb(253 252 255 / .95);
 }
+
 :root[data-tema="oscuro"] {
   color-scheme: dark;
   --fondo: #100d14;
-  --superficie: #1b1522;
-  --linea: #35283f;
-  --texto: #f2eef5;
-  --texto-suave: #b5aabf;
-  --boton: #8b3fc7;
-  --boton-hover: #7028a0;
-  --enlace: #b980e8;
-  --acento: #e57ba8;
+  --superficie: #1a1323;
+  --linea: #372845;
+  --texto: #f4f0f7;
+  --texto-suave: #bcb0c7;
+  --enlace: #c99cf0;
+  --acento: #ef8fb8;
   --exito: #6fd3a0;
-  --barra: #321044;
+
+  --grad-marca: linear-gradient(120deg, #8b3fc7, #a8336a);
+  --grad-marca-inverso: linear-gradient(120deg, #a8336a, #8b3fc7);
+  --grad-titulo: linear-gradient(100deg, #c99cf0 20%, #ef8fb8);
+  --grad-superficie: linear-gradient(160deg, #1f142b, #1c1019);
+  --luz-morada: rgb(139 63 199 / .22);
+  --luz-rosa: rgb(146 43 88 / .18);
+  --sombra: 0 14px 36px rgb(0 0 0 / .42);
+  --resplandor: 0 6px 26px rgb(139 63 199 / .42);
+  --panel: rgb(23 16 31 / .92);
 }

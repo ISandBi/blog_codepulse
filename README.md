@@ -9,7 +9,7 @@ Plataforma privada de publicaciones para una comunidad de software. Django con p
 - El lector solicita ser autor; un admin aprueba o rechaza.
 - Los textos de autores pasan por revisión. Al editar uno publicado, la versión aprobada sigue visible.
 - Panel con pendientes, publicaciones (borrado recuperable), usuarios e invitaciones.
-- Móvil primero, modo claro y oscuro.
+- Móvil primero, modo claro y oscuro, degradados y animaciones que respetan "reducir movimiento".
 
 ## Instalación
 

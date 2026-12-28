@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block contenido %}
-<h1>Panel</h1>
+<h1 class="degradado">Panel</h1>
 {% with v=request.resolver_match.url_name %}
 <nav class="pestanas" aria-label="Secciones del panel">
   <a href="{% url 'panel:textos' %}" {% if v == "textos" %}aria-current="page"{% endif %}>Textos {% if textos_pendientes %}<b class="contador">{{ textos_pendientes }}</b>{% endif %}</a>

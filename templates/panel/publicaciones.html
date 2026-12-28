@@ -16,7 +16,7 @@
   </article>
   {% endwith %}
 {% empty %}
-  <div class="vacio"><h2>Todavía no hay publicaciones</h2></div>
+  <div class="vacio">{% include "componentes/pulso.html" %}<h2>Todavía no hay publicaciones</h2></div>
 {% endfor %}
 {% include "componentes/paginas.html" %}
 {% endblock %}

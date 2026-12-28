@@ -14,7 +14,7 @@
   </article>
   {% endwith %}
 {% empty %}
-  <div class="vacio"><h2>Aún no escribes nada</h2><p>Puedes guardar un borrador y terminarlo después.</p>
+  <div class="vacio">{% include "componentes/pulso.html" %}<h2>Aún no escribes nada</h2><p>Puedes guardar un borrador y terminarlo después.</p>
     <a class="boton" href="{% url 'publicaciones:escribir' %}">Escribir</a></div>
 {% endfor %}
 {% endblock %}

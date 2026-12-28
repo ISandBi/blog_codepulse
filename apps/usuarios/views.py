@@ -14,10 +14,19 @@ from . import services
 from .forms import EntrarForm, PerfilForm, RegistroForm
 
 
+SESION_RECORDADA = 60 * 60 * 24 * 14  # 14 días
+
+
 class Entrar(LoginView):
     template_name = "usuarios/entrar.html"
     authentication_form = EntrarForm
     redirect_authenticated_user = True
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        # Sin "recordar", la sesión termina al cerrar el navegador.
+        self.request.session.set_expiry(SESION_RECORDADA if form.cleaned_data["recordar"] else 0)
+        return response
 
 
 class Salir(LogoutView):

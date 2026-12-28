@@ -1,0 +1,60 @@
+/* Movimiento y luz. Solo se animan transform y opacity (baratos en móvil). */
+
+/* ---------- Ambiente ---------- */
+.ambiente { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.luz { position: absolute; width: 90vmax; aspect-ratio: 1; border-radius: 50%; }
+.luz--a { top: -45vmax; right: -40vmax; background: radial-gradient(closest-side, var(--luz-morada), transparent); animation: deriva-a var(--ambiente-a) var(--curva-suave) infinite alternate; }
+.luz--b { bottom: -50vmax; left: -40vmax; background: radial-gradient(closest-side, var(--luz-rosa), transparent); animation: deriva-b var(--ambiente-b) var(--curva-suave) infinite alternate; }
+.luz--c { display: none; }
+
+/* Login y registro: escenario oscuro en ambos temas. */
+.escenario .ambiente { background: linear-gradient(155deg, #0b0810 10%, #1c0a28 55%, #100d14); }
+.escenario .luz--a { background: radial-gradient(closest-side, rgb(139 63 199 / .65), transparent); }
+.escenario .luz--b { background: radial-gradient(closest-side, rgb(146 43 88 / .60), transparent); }
+.escenario .luz--c { display: block; top: 20%; left: 10%; width: 70vmax; background: radial-gradient(closest-side, rgb(112 40 160 / .55), transparent); animation: latido var(--latido) var(--curva-suave) infinite; }
+
+/* ---------- Fotogramas reutilizables ---------- */
+@keyframes deriva-a { to { transform: translate3d(-22vmax, 18vmax, 0) scale(1.18); } }
+@keyframes deriva-b { to { transform: translate3d(24vmax, -16vmax, 0) scale(.86); } }
+@keyframes latido { 0%, 100% { opacity: .3; transform: scale(.82); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes aparecer { from { opacity: 0; transform: translateY(12px); } }
+@keyframes avisar { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+@keyframes respirar { 50% { opacity: .35; } }
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes recorrer { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
+
+/* ---------- Aparición de contenido ---------- */
+.fila, .revision, .gestion, .vacio, .resultado, .articulo > h1, .acceso { animation: aparecer var(--entrada) var(--curva-salida) backwards; }
+:is(.fila, .revision, .gestion):nth-of-type(2) { animation-delay: 60ms; }
+:is(.fila, .revision, .gestion):nth-of-type(3) { animation-delay: 120ms; }
+:is(.fila, .revision, .gestion):nth-of-type(n+4) { animation-delay: 180ms; }
+.mensaje { animation: avisar var(--entrada) var(--curva-salida) backwards; }
+
+/* ---------- Estados en curso ---------- */
+.estado--pendiente::before { display: inline-block; margin-right: .3em; content: "◷"; animation: respirar 2.4s ease-in-out infinite; }
+.cargando { pointer-events: none; }
+.cargando::before { content: ""; width: 1em; height: 1em; margin-right: .5em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: girar 700ms linear infinite; }
+
+/* Destello que recorre la línea de pulso */
+.linea-pulso { position: relative; width: 120px; height: 20px; overflow: hidden; color: var(--enlace); }
+.linea-pulso svg { display: block; width: 100%; height: 100%; }
+.linea-pulso::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 30%; background: linear-gradient(90deg, transparent, var(--fondo), transparent); animation: recorrer 3.6s var(--curva-suave) infinite; }
+.vacio .linea-pulso { margin: 0 auto 1rem; }
+
+/* ---------- Transición entre páginas (mejora progresiva, sin JS) ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation-duration: var(--medio); }
+::view-transition-new(root) { animation-duration: var(--entrada); }
+.acceso { view-transition-name: acceso; }
+::view-transition-group(acceso) { animation-duration: var(--entrada); animation-timing-function: var(--curva-salida); }
+.barra { view-transition-name: barra; }
+.nav { view-transition-name: nav; }
+
+/* ---------- Sin movimiento: la interfaz sigue completa ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  @view-transition { navigation: none; }
+}
+
+.escenario--registro .luz--a { top: -40vmax; right: auto; left: -40vmax; background: radial-gradient(closest-side, rgb(146 43 88 / .65), transparent); }
+.escenario--registro .luz--b { left: auto; right: -40vmax; animation-name: deriva-a; background: radial-gradient(closest-side, rgb(139 63 199 / .60), transparent); }

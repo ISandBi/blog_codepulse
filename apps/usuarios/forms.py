@@ -9,6 +9,8 @@ from .models import Invitacion, Usuario
 class EntrarForm(AuthenticationForm):
     username = forms.EmailField(label="Correo", widget=forms.EmailInput(attrs={"autocomplete": "email", "autofocus": True}))
 
+    recordar = forms.BooleanField(label="Recordar mi sesión", required=False)
+
     error_messages = {
         "invalid_login": "El correo o la contraseña no coinciden. Revisa e inténtalo de nuevo.",
         "inactive": "Esta cuenta está desactivada. Habla con un administrador.",

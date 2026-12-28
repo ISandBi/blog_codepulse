@@ -21,6 +21,6 @@
     </form>
   </article>
 {% empty %}
-  <div class="vacio"><h2>Nada por revisar</h2><p>Los textos que envíen los autores aparecerán aquí.</p></div>
+  <div class="vacio">{% include "componentes/pulso.html" %}<h2>Nada por revisar</h2><p>Los textos que envíen los autores aparecerán aquí.</p></div>
 {% endfor %}
 {% endblock %}

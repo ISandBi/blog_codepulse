@@ -36,6 +36,7 @@ function revisar(campo) {
   else if (campo.validity.tooShort) mensaje = `Usa al menos ${campo.minLength} caracteres.`;
   salida.textContent = mensaje;
   caja.classList.toggle("campo--error", Boolean(mensaje));
+  caja.classList.toggle("campo--ok", !mensaje && Boolean(campo.value) && campo.type !== "checkbox");
   campo.setAttribute("aria-invalid", Boolean(mensaje));
   return !mensaje;
 }
@@ -53,6 +54,54 @@ for (const form of document.querySelectorAll("form[data-validar]")) {
     }
   });
 }
+
+// Mostrar u ocultar contraseña
+for (const caja of document.querySelectorAll(".clave")) {
+  const campo = caja.querySelector("input");
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "ver-clave";
+  boton.textContent = "Mostrar";
+  boton.setAttribute("aria-pressed", "false");
+  boton.setAttribute("aria-label", "Mostrar contraseña");
+  boton.addEventListener("click", () => {
+    const ver = campo.type === "password";
+    campo.type = ver ? "text" : "password";
+    boton.textContent = ver ? "Ocultar" : "Mostrar";
+    boton.setAttribute("aria-pressed", String(ver));
+  });
+  caja.append(boton);
+}
+
+// Requisitos de contraseña en vivo (solo en el registro)
+const nueva = document.querySelector('.escenario--registro input[autocomplete="new-password"]');
+if (nueva) {
+  const lista = document.createElement("ul");
+  lista.className = "requisitos";
+  const reglas = [
+    ["Al menos 8 caracteres", (v) => v.length >= 8],
+    ["No son solo números", (v) => v !== "" && !/^\d+$/.test(v)],
+  ].map(([texto, cumple]) => {
+    const item = document.createElement("li");
+    item.textContent = texto;
+    lista.append(item);
+    return { item, cumple };
+  });
+  nueva.closest(".clave").after(lista);
+  nueva.addEventListener("input", () => {
+    for (const { item, cumple } of reglas) item.classList.toggle("cumplido", cumple(nueva.value));
+  });
+}
+
+// Indicador de carga. Va al final: si algo canceló el envío, no se muestra.
+document.addEventListener("submit", (evento) => {
+  if (!evento.defaultPrevented && evento.target.method !== "dialog") {
+    evento.submitter?.classList.add("cargando");
+  }
+});
+addEventListener("pageshow", () => {
+  document.querySelectorAll(".cargando").forEach((b) => b.classList.remove("cargando"));
+});
 
 // Contador de caracteres en textos largos
 for (const area of document.querySelectorAll(".editor textarea[maxlength], .panel-formulario textarea[maxlength]")) {
