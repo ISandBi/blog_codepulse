@@ -44,7 +44,7 @@ Navegación inferior según el rol:
 |-----|----------|
 | Lector | Inicio · Ser autor · Perfil |
 | Autor | Inicio · Escribir · Mis textos · Perfil |
-| Admin | Inicio · Escribir · Revisión (contador) · Perfil |
+| Admin | Inicio · Escribir · Panel (contador) · Perfil |
 
 ```
 INICIO                      ARTÍCULO

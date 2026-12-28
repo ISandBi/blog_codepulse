@@ -1,0 +1,22 @@
+{% extends "panel/base.html" %}
+{% block titulo %}Publicaciones{% endblock %}
+{% block panel %}
+{% for p in pagina %}
+  {% with r=p.ultima_revision %}
+  <article class="gestion">
+    <div>
+      <h2>{% if p.revision_publicada_id and not p.eliminada_en %}<a href="{% url 'publicaciones:detalle' p.pk %}">{{ r.titulo }}</a>{% else %}{{ r.titulo }}{% endif %}</h2>
+      <p class="meta">{{ p.autor.nombre }} · {% if p.eliminada_en %}<span class="estado estado--rechazada">Eliminada</span>{% else %}<span class="estado estado--{{ r.estado }}">{{ r.get_estado_display }}</span>{% endif %}</p>
+    </div>
+    <form method="post" action="{% url 'panel:eliminar' p.pk %}" {% if not p.eliminada_en %}data-confirmar="¿Eliminar esta publicación? Podrás restaurarla."{% endif %}>
+      {% csrf_token %}
+      <input type="hidden" name="eliminada" value="{% if p.eliminada_en %}0{% else %}1{% endif %}">
+      <button class="boton {% if p.eliminada_en %}boton--secundario{% else %}boton--peligro{% endif %}">{% if p.eliminada_en %}Restaurar{% else %}Eliminar{% endif %}</button>
+    </form>
+  </article>
+  {% endwith %}
+{% empty %}
+  <div class="vacio"><h2>Todavía no hay publicaciones</h2></div>
+{% endfor %}
+{% include "componentes/paginas.html" %}
+{% endblock %}

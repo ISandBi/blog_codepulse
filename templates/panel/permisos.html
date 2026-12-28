@@ -1,0 +1,21 @@
+{% extends "panel/base.html" %}
+{% block titulo %}Solicitudes de autor{% endblock %}
+{% block panel %}
+{% for s in solicitudes %}
+  <article class="revision">
+    <p class="meta"><strong>{{ s.usuario.nombre }}</strong> · {{ s.usuario.email }} · hace {{ s.creada_en|timesince }}</p>
+    <h2>{{ s.tipo_contenido }}</h2>
+    <div class="lectura">{{ s.motivo|linebreaks }}</div>
+    <form method="post" action="{% url 'panel:resolver_permiso' s.pk %}">
+      {% csrf_token %}
+      <div class="campo"><label for="c{{ s.pk }}">Comentario (opcional)</label><textarea id="c{{ s.pk }}" name="comentario" rows="2" maxlength="500"></textarea></div>
+      <div class="acciones">
+        <button class="boton boton--peligro" name="decision" value="rechazar">Rechazar</button>
+        <button class="boton" name="decision" value="aprobar">Aprobar como autor</button>
+      </div>
+    </form>
+  </article>
+{% empty %}
+  <div class="vacio"><h2>No hay solicitudes pendientes</h2></div>
+{% endfor %}
+{% endblock %}

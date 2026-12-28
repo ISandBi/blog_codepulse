@@ -1,0 +1,16 @@
+{% extends "panel/base.html" %}
+{% block titulo %}Invitaciones{% endblock %}
+{% block panel %}
+<form method="post">{% csrf_token %}<button class="boton">Crear invitación</button></form>
+{% for i in invitaciones %}
+  <article class="gestion">
+    <div><h2><code>{{ i.codigo }}</code></h2>
+      <p class="meta">{% if i.usada_en %}Usada por {{ i.usada_por.nombre|default:"una cuenta eliminada" }}{% elif i.vigente %}Vence el {{ i.expira_en|date:"j M, H:i" }}{% else %}Vencida{% endif %} · creada por {{ i.creada_por.nombre }}</p></div>
+    {% if i.vigente %}
+      <button type="button" class="boton boton--secundario" data-copiar="{{ request.scheme }}://{{ request.get_host }}{% url 'usuarios:registro' %}?codigo={{ i.codigo }}">Copiar enlace</button>
+    {% endif %}
+  </article>
+{% empty %}
+  <div class="vacio"><h2>Sin invitaciones</h2><p>Crea una y comparte el enlace con la persona que quieres sumar.</p></div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,134 @@
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views import View
+
+from apps.errores import ReglaDeNegocio
+from apps.permisos import SoloAdmin
+from apps.publicaciones import selectors
+from apps.publicaciones import services as publicaciones
+from apps.publicaciones.models import Publicacion, Revision
+from apps.solicitudes import services as solicitudes
+from apps.solicitudes.models import SolicitudAutor
+from apps.usuarios import services as usuarios
+from apps.usuarios.models import Invitacion, Rol, Usuario
+
+
+class Accion(SoloAdmin, View):
+    """Base para las acciones: solo POST, ejecuta, avisa y regresa."""
+
+    destino = ""
+    exito = "Listo."
+
+    def ejecutar(self, pk):
+        raise NotImplementedError
+
+    def post(self, request, pk=None):
+        try:
+            self.ejecutar(pk)
+        except ReglaDeNegocio as error:
+            messages.error(request, str(error))
+        else:
+            messages.success(request, self.exito)
+        return redirect(self.destino)
+
+    def _decision(self):
+        decision = self.request.POST.get("decision")
+        if decision not in ("aprobar", "rechazar"):
+            raise ReglaDeNegocio("Elige aprobar o rechazar.")
+        return decision == "aprobar"
+
+
+class Textos(SoloAdmin, View):
+    def get(self, request):
+        return render(request, "panel/textos.html", {"revisiones": selectors.revisiones_pendientes()})
+
+
+class ResolverTexto(Accion):
+    destino = "panel:textos"
+    exito = "Envío resuelto."
+
+    def ejecutar(self, pk):
+        version = self.request.POST.get("version", "")
+        publicaciones.resolver(
+            revision=get_object_or_404(Revision, pk=pk),
+            admin=self.request.user,
+            aprobar=self._decision(),
+            version=int(version) if version.isdigit() else 0,
+            comentario=self.request.POST.get("comentario", "").strip()[:500],
+        )
+
+
+class Permisos(SoloAdmin, View):
+    def get(self, request):
+        pendientes = SolicitudAutor.objects.filter(estado="pendiente").select_related("usuario").order_by("creada_en")
+        return render(request, "panel/permisos.html", {"solicitudes": pendientes})
+
+
+class ResolverPermiso(Accion):
+    destino = "panel:permisos"
+    exito = "Solicitud resuelta."
+
+    def ejecutar(self, pk):
+        solicitudes.resolver(
+            solicitud=get_object_or_404(SolicitudAutor, pk=pk),
+            admin=self.request.user,
+            aprobar=self._decision(),
+            comentario=self.request.POST.get("comentario", "").strip()[:500],
+        )
+
+
+class Publicaciones(SoloAdmin, View):
+    def get(self, request):
+        pagina = Paginator(selectors.todas(), 20).get_page(request.GET.get("pagina"))
+        return render(request, "panel/publicaciones.html", {"pagina": pagina})
+
+
+class CambiarEliminada(Accion):
+    destino = "panel:publicaciones"
+
+    def ejecutar(self, pk):
+        eliminada = self.request.POST.get("eliminada") == "1"
+        self.exito = "Publicación eliminada. Puedes restaurarla." if eliminada else "Publicación restaurada."
+        publicaciones.cambiar_eliminada(
+            publicacion=get_object_or_404(Publicacion, pk=pk), admin=self.request.user, eliminada=eliminada
+        )
+
+
+class Usuarios(SoloAdmin, View):
+    def get(self, request):
+        pagina = Paginator(Usuario.objects.all(), 20).get_page(request.GET.get("pagina"))
+        return render(request, "panel/usuarios.html", {"pagina": pagina, "roles": Rol.choices})
+
+
+class CambiarRol(Accion):
+    destino = "panel:usuarios"
+    exito = "Rol actualizado."
+
+    def ejecutar(self, pk):
+        usuarios.cambiar_rol(
+            usuario=get_object_or_404(Usuario, pk=pk), rol=self.request.POST.get("rol"), admin=self.request.user
+        )
+
+
+class CambiarCuenta(Accion):
+    destino = "panel:usuarios"
+    exito = "Cuenta actualizada."
+
+    def ejecutar(self, pk):
+        usuarios.cambiar_estado_de_cuenta(
+            usuario=get_object_or_404(Usuario, pk=pk),
+            activo=self.request.POST.get("activo") == "1",
+            admin=self.request.user,
+        )
+
+
+class Invitaciones(SoloAdmin, View):
+    def get(self, request):
+        lista = Invitacion.objects.select_related("creada_por", "usada_por")[:30]
+        return render(request, "panel/invitaciones.html", {"invitaciones": lista})
+
+    def post(self, request):
+        Invitacion.objects.create(creada_por=request.user)
+        messages.success(request, "Invitación creada. Vale 7 días y un solo registro.")
+        return redirect("panel:invitaciones")

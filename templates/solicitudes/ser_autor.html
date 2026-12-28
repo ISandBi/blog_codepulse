@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Ser autor{% endblock %}
+{% block contenido %}
+<h1>Ser autor</h1>
+{% if not user.es_lector %}
+  <div class="vacio"><h2>Ya puedes publicar</h2><a class="boton" href="{% url 'publicaciones:escribir' %}">Escribir</a></div>
+{% elif solicitud %}
+  <section class="resultado">
+    <p><span class="estado estado--{{ solicitud.estado }}">{{ solicitud.get_estado_display }}</span>
+      <span class="meta">Enviada el {{ solicitud.creada_en|date:"j M Y" }}</span></p>
+    {% if solicitud.estado == "pendiente" %}<p>Un administrador la está por revisar. No necesitas enviarla otra vez.</p>{% endif %}
+    {% if solicitud.comentario %}<p>Comentario: {{ solicitud.comentario }}</p>{% endif %}
+  </section>
+{% endif %}
+{% if puede_enviar %}
+  <p>Cuéntanos qué quieres compartir. Un administrador revisará tu solicitud.</p>
+  <form method="post" class="panel-formulario" data-validar novalidate>
+    {% csrf_token %}{% include "componentes/campos.html" %}
+    <button class="boton">Enviar solicitud</button>
+  </form>
+{% endif %}
+{% endblock %}

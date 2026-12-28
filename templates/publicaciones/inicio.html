@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<h1 class="solo-lectores">Publicaciones</h1>
+{% for p in pagina %}
+  <article class="fila">
+    <p class="meta"><span class="avatar" aria-hidden="true">{{ p.autor.inicial }}</span>
+      <strong>{{ p.autor.nombre }}</strong> <time datetime="{{ p.publicada_en|date:'c' }}">hace {{ p.publicada_en|timesince }}</time></p>
+    <h2><a href="{% url 'publicaciones:detalle' p.pk %}">{{ p.revision_publicada.titulo }}</a></h2>
+    <p class="extracto">{{ p.revision_publicada.contenido|truncatewords:28 }}</p>
+  </article>
+{% empty %}
+  <div class="vacio">
+    <h2>Todavía no hay publicaciones</h2>
+    {% if user.puede_publicar %}<p>La primera puede ser tuya.</p><a class="boton" href="{% url 'publicaciones:escribir' %}">Escribir</a>
+    {% else %}<p>Cuando alguien publique, aparecerá aquí.</p><a class="boton" href="{% url 'solicitudes:ser_autor' %}">Quiero publicar</a>{% endif %}
+  </div>
+{% endfor %}
+{% include "componentes/paginas.html" %}
+{% endblock %}

@@ -1,0 +1,17 @@
+from django import forms
+
+from .models import Revision
+
+
+class TextoForm(forms.ModelForm):
+    class Meta:
+        model = Revision
+        fields = ["titulo", "contenido"]
+        widgets = {
+            "titulo": forms.TextInput(attrs={"placeholder": "Título"}),
+            "contenido": forms.Textarea(attrs={"rows": 14, "placeholder": "Escribe aquí. Deja una línea en blanco entre párrafos."}),
+        }
+
+    def validate_constraints(self):
+        # La restricción de revisión abierta la controla el servicio.
+        pass

@@ -12,7 +12,7 @@
 | 6 | No hay recuperación de contraseña (requiere correo) | Fuera del MVP; un admin la restablece en `/admin` | Evita configurar un servidor de correo ahora |
 | 7 | "Gestionar usuarios" permitiría quedarse sin admins | Impedir quitar el rol al último admin | Evita bloquear la plataforma |
 
-**Decisiones que debes confirmar:** 1 (código de invitación) y 3 (borrado lógico).
+**Decisiones tomadas:** se implementaron las propuestas de la tabla, incluidos el código de invitación y el borrado lógico.
 
 ## 2. Requisitos
 
@@ -67,10 +67,10 @@ Usuario 1──N Invitacion (creadas por un admin)
 `email` (único, identificador), `nombre`, `rol` (LECTOR, AUTOR, ADMIN), `fecha_registro`, `is_active`
 
 **Publicacion**
-`autor`, `revision_publicada` (FK opcional), `creada_en`, `modificada_en`, `eliminada_en`
+`autor`, `revision_publicada` (FK opcional), `creada_en`, `modificada_en`, `publicada_en`, `eliminada_en`
 
 **Revision**
-`publicacion`, `titulo`, `contenido`, `estado` (BORRADOR, PENDIENTE, PUBLICADA, RECHAZADA), `revisada_por`, `comentario`, `creada_en`, `modificada_en`, `resuelta_en`
+`publicacion`, `titulo`, `contenido`, `estado` (BORRADOR, PENDIENTE, PUBLICADA, RECHAZADA), `version`, `revisada_por`, `comentario`, `creada_en`, `modificada_en`, `resuelta_en`
 
 **SolicitudAutor**
 `usuario`, `motivo`, `tipo_contenido`, `estado` (PENDIENTE, APROBADA, RECHAZADA), `creada_en`, `revisada_por`, `resuelta_en`, `comentario`
@@ -112,14 +112,14 @@ Un autor al que se le retira el permiso vuelve a lector: lo publicado permanece 
 
 ```
 blog_codepulse/
-├── config/              # settings (base, dev, prod), urls
+├── config/              # settings (según variables de entorno), urls
 ├── apps/
 │   ├── usuarios/        # modelo, registro, perfil, invitaciones
 │   ├── publicaciones/   # publicaciones y revisiones
 │   ├── solicitudes/     # solicitudes de autor
 │   └── panel/           # vistas de administración
-│       (cada app: models, forms, views, urls, services,
-│        selectors, permissions, tests)
+│       (según la necesidad: models, forms, views, urls,
+│        services, selectors, tests)
 ├── templates/           # base.html y componentes/
 ├── static/
 │   ├── css/             # tokens, base, componentes, pantallas
@@ -143,5 +143,7 @@ blog_codepulse/
 | Fuerza bruta en el inicio de sesión | Límite de intentos (`django-axes`) |
 | Secretos en el repositorio | Variables de entorno; `.env` fuera de git |
 | Configuración insegura en producción | `DEBUG=False`, cookies seguras, HTTPS, `check --deploy` |
+
+Además se envía una cabecera `Content-Security-Policy` que solo admite recursos propios.
 
 Los dos administradores se crean por consola con `createsuperuser`, nunca desde el registro.

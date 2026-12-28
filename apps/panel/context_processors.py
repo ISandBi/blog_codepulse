@@ -1,0 +1,12 @@
+from apps.publicaciones.selectors import revisiones_pendientes
+from apps.solicitudes.models import SolicitudAutor
+
+
+def pendientes(request):
+    """Contadores del panel; solo se calculan para administradores."""
+    usuario = getattr(request, "user", None)
+    if not (usuario and usuario.is_authenticated and usuario.es_admin):
+        return {}
+    textos = revisiones_pendientes().count()
+    permisos = SolicitudAutor.objects.filter(estado=SolicitudAutor.Estado.PENDIENTE).count()
+    return {"textos_pendientes": textos, "permisos_pendientes": permisos, "total_pendientes": textos + permisos}

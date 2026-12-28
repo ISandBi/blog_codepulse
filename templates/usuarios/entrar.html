@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block contenido %}
+<section class="acceso">
+  <h1>Entra a la comunidad</h1>
+  <form method="post" novalidate data-validar>
+    {% csrf_token %}{% include "componentes/campos.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="boton boton--ancho">Entrar</button>
+  </form>
+  <p>¿Tienes un código de invitación? <a href="{% url 'usuarios:registro' %}">Crea tu cuenta</a></p>
+  <p class="ayuda">¿Olvidaste tu contraseña? Pide a un administrador que la restablezca.</p>
+</section>
+{% endblock %}

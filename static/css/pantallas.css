@@ -1,0 +1,41 @@
+.fila { padding: 1.25rem 0; border-bottom: 1px solid var(--linea); }
+.fila:first-of-type { padding-top: .25rem; }
+.fila .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.fila h2 a { color: var(--texto); text-decoration: none; }
+.fila h2 a:hover { color: var(--enlace); }
+.extracto { margin: 0; color: var(--texto-suave); }
+
+.articulo h1 { font-size: 1.75rem; }
+.volver { display: inline-block; min-height: 44px; }
+.pulso { width: 120px; height: 20px; color: var(--enlace); margin: .5rem 0 1rem; }
+.lectura { max-width: 68ch; font-size: 1.125rem; line-height: 1.7; }
+.lectura p { margin: 0 0 1.25em; }
+
+.editor input[name=titulo] { font: 700 1.3125rem "Manrope", sans-serif; }
+.editor textarea { font-size: 1.125rem; line-height: 1.7; min-height: 45vh; }
+
+.acceso { max-width: 24rem; margin: 1.5rem auto; }
+.perfil { display: flex; align-items: center; gap: 1rem; }
+.perfil > div { min-width: 0; }
+.lista-enlaces { list-style: none; padding: 0; border-top: 1px solid var(--linea); }
+.lista-enlaces a { display: block; padding: .875rem 0; border-bottom: 1px solid var(--linea); }
+
+.pestanas { display: flex; gap: .25rem; overflow-x: auto; margin-bottom: 1.25rem; border-bottom: 1px solid var(--linea); }
+.pestanas a { display: flex; align-items: center; gap: .375rem; white-space: nowrap; min-height: 44px; padding: 0 .75rem; color: var(--texto-suave); text-decoration: none; border-bottom: 3px solid transparent; overflow-wrap: normal; }
+.pestanas a[aria-current] { color: var(--enlace); border-color: currentColor; font-weight: 600; }
+
+.revision { background: var(--superficie); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+.revision details { margin-bottom: 1rem; }
+.revision summary { cursor: pointer; min-height: 44px; color: var(--enlace); }
+.anterior { border-left: 3px solid var(--linea); padding-left: 1rem; }
+.gestion { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; padding: 1rem 0; border-bottom: 1px solid var(--linea); }
+.gestion h2 { font-size: 1.125rem; margin: 0; }
+.gestion .meta { margin: 0; }
+.controles, .en-linea { display: flex; flex-wrap: wrap; gap: .5rem; }
+.en-linea select { width: auto; }
+
+@media (min-width: 40rem) {
+  .fila h2 { font-size: 1.5rem; }
+  .articulo h1 { font-size: 2.5rem; }
+  .lectura { font-size: 1.1875rem; }
+}

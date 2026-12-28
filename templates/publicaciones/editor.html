@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}{% if publicacion %}Editar{% else %}Escribir{% endif %}{% endblock %}
+{% block contenido %}
+<h1>{% if publicacion %}Editar texto{% else %}Nuevo texto{% endif %}</h1>
+{% if revision.estado == estados.PENDIENTE %}
+  <div class="vacio">
+    <p><span class="estado estado--pendiente">⏳ Pendiente de revisión</span></p>
+    <h2>{{ revision.titulo }}</h2>
+    <p>Para editarlo, primero retíralo de la revisión. Después tendrás que enviarlo otra vez.</p>
+    <form method="post" action="{% url 'publicaciones:retirar' publicacion.pk %}">{% csrf_token %}<button class="boton">Retirar y editar</button></form>
+  </div>
+{% else %}
+  {% if revision.estado == estados.RECHAZADA %}
+    <div class="mensaje mensaje--error"><strong>Rechazado.</strong> {{ revision.comentario|default:"Sin comentario." }}</div>
+  {% endif %}
+  {% if publicacion.revision_publicada %}
+    <p class="aviso">{% if user.es_admin %}Al publicar, la versión visible se reemplaza de inmediato.{% else %}La versión actual sigue visible mientras se revisan tus cambios.{% endif %}</p>
+  {% endif %}
+  <form method="post" class="editor" data-validar data-borrador="{{ publicacion.pk|default:'nuevo' }}" novalidate>
+    {% csrf_token %}{% include "componentes/campos.html" %}
+    <div class="acciones">
+      <button class="boton boton--secundario" name="accion" value="guardar">Guardar borrador</button>
+      <button class="boton" name="accion" value="enviar">{% if user.es_admin %}Publicar{% else %}Enviar a revisión{% endif %}</button>
+    </div>
+  </form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Perfil{% endblock %}
+{% block contenido %}
+<header class="perfil">
+  <span class="avatar avatar--grande" aria-hidden="true">{{ user.inicial }}</span>
+  <div>
+    <h1>{{ user.nombre }}</h1>
+    <p class="meta">{{ user.email }} · {{ user.get_rol_display }} · desde {{ user.fecha_registro|date:"F Y" }}</p>
+  </div>
+</header>
+<ul class="lista-enlaces">
+  {% if user.puede_publicar %}<li><a href="{% url 'publicaciones:mis_textos' %}">Mis textos</a></li>{% endif %}
+  {% if user.es_lector %}<li><a href="{% url 'solicitudes:ser_autor' %}">Estado de mi solicitud de autor</a></li>{% endif %}
+  <li><a href="{% url 'usuarios:password' %}">Cambiar contraseña</a></li>
+</ul>
+<form method="post" class="panel-formulario">
+  {% csrf_token %}{% include "componentes/campos.html" %}
+  <button class="boton">Guardar nombre</button>
+</form>
+<form method="post" action="{% url 'usuarios:salir' %}">
+  {% csrf_token %}<button class="boton boton--secundario">Cerrar sesión</button>
+</form>
+{% endblock %}

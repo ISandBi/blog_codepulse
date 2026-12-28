@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Panel</h1>
+{% with v=request.resolver_match.url_name %}
+<nav class="pestanas" aria-label="Secciones del panel">
+  <a href="{% url 'panel:textos' %}" {% if v == "textos" %}aria-current="page"{% endif %}>Textos {% if textos_pendientes %}<b class="contador">{{ textos_pendientes }}</b>{% endif %}</a>
+  <a href="{% url 'panel:permisos' %}" {% if v == "permisos" %}aria-current="page"{% endif %}>Permisos {% if permisos_pendientes %}<b class="contador">{{ permisos_pendientes }}</b>{% endif %}</a>
+  <a href="{% url 'panel:publicaciones' %}" {% if v == "publicaciones" %}aria-current="page"{% endif %}>Publicaciones</a>
+  <a href="{% url 'panel:usuarios' %}" {% if v == "usuarios" %}aria-current="page"{% endif %}>Usuarios</a>
+  <a href="{% url 'panel:invitaciones' %}" {% if v == "invitaciones" %}aria-current="page"{% endif %}>Invitaciones</a>
+</nav>
+{% endwith %}
+{% block panel %}{% endblock %}
+{% endblock %}

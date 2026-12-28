@@ -1,0 +1,26 @@
+{% extends "panel/base.html" %}
+{% block titulo %}Textos pendientes{% endblock %}
+{% block panel %}
+{% for r in revisiones %}
+  <article class="revision">
+    <p class="meta"><strong>{{ r.publicacion.autor.nombre }}</strong> · {% if r.publicacion.revision_publicada %}Edición de un texto publicado{% else %}Texto nuevo{% endif %} · hace {{ r.modificada_en|timesince }}</p>
+    <h2>{{ r.titulo }}</h2>
+    <div class="lectura">{{ r.contenido|linebreaks }}</div>
+    {% if r.publicacion.revision_publicada %}
+      <details><summary>Comparar con la versión visible</summary>
+        <div class="anterior"><h3>{{ r.publicacion.revision_publicada.titulo }}</h3><div class="lectura">{{ r.publicacion.revision_publicada.contenido|linebreaks }}</div></div>
+      </details>
+    {% endif %}
+    <form method="post" action="{% url 'panel:resolver_texto' r.pk %}">
+      {% csrf_token %}<input type="hidden" name="version" value="{{ r.version }}">
+      <div class="campo"><label for="c{{ r.pk }}">Comentario para el autor (opcional)</label><textarea id="c{{ r.pk }}" name="comentario" rows="2" maxlength="500"></textarea></div>
+      <div class="acciones">
+        <button class="boton boton--peligro" name="decision" value="rechazar">Rechazar</button>
+        <button class="boton" name="decision" value="aprobar">Aprobar y publicar</button>
+      </div>
+    </form>
+  </article>
+{% empty %}
+  <div class="vacio"><h2>Nada por revisar</h2><p>Los textos que envíen los autores aparecerán aquí.</p></div>
+{% endfor %}
+{% endblock %}

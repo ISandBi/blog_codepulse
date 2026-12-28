@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Crear cuenta{% endblock %}
+{% block contenido %}
+<section class="acceso">
+  <h1>Crea tu cuenta</h1>
+  <form method="post" novalidate data-validar>
+    {% csrf_token %}{% include "componentes/campos.html" %}
+    <button class="boton boton--ancho">Crear cuenta</button>
+  </form>
+  <p>¿Ya tienes cuenta? <a href="{% url 'usuarios:entrar' %}">Entra</a></p>
+</section>
+{% endblock %}

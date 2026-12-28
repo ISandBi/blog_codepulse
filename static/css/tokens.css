@@ -1,0 +1,35 @@
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("../fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("../fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 700; font-display: swap; src: url("../fonts/manrope-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 800; font-display: swap; src: url("../fonts/manrope-latin-800-normal.woff2") format("woff2"); }
+
+:root {
+  color-scheme: light;
+  --fondo: #ffffff;
+  --superficie: #f2eef5;
+  --linea: #ddd4e4;
+  --texto: #100d14;
+  --texto-suave: #5e5468;
+  --boton: #7028a0;
+  --boton-hover: #321044;
+  --enlace: #7028a0;
+  --acento: #922b58;
+  --peligro-fondo: #922b58;
+  --exito: #1d6b43;
+  --barra: #321044;
+  --barra-texto: #ffffff;
+}
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --fondo: #100d14;
+  --superficie: #1b1522;
+  --linea: #35283f;
+  --texto: #f2eef5;
+  --texto-suave: #b5aabf;
+  --boton: #8b3fc7;
+  --boton-hover: #7028a0;
+  --enlace: #b980e8;
+  --acento: #e57ba8;
+  --exito: #6fd3a0;
+  --barra: #321044;
+}

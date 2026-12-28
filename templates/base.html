@@ -1,0 +1,42 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block titulo %}Comunidad{% endblock %} · CodePulse</title>
+  <script src="{% static 'js/tema.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/componentes.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pantallas.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body class="{% if user.is_authenticated %}con-nav{% else %}sin-nav{% endif %}">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="barra">
+    <a class="marca" href="{% url 'publicaciones:inicio' %}">
+      <svg viewBox="0 0 32 20" aria-hidden="true"><path d="M1 11h7l3-8 6 15 4-10 2 3h8"/></svg>
+      CodePulse
+    </a>
+    <button class="boton-tema" type="button" data-cambiar-tema aria-label="Cambiar entre modo claro y oscuro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="relleno" d="M12 4a8 8 0 0 1 0 16z"/></svg>
+    </button>
+  </header>
+  {% if user.is_authenticated %}{% include "componentes/nav.html" %}{% endif %}
+  <main id="contenido" class="contenido">
+    {% if messages %}
+      <ul class="mensajes" role="status">
+        {% for m in messages %}<li class="mensaje mensaje--{{ m.tags }}">{{ m }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block contenido %}{% endblock %}
+  </main>
+  <dialog class="dialogo" id="confirmar" aria-labelledby="confirmar-texto">
+    <p id="confirmar-texto"></p>
+    <form method="dialog" class="acciones">
+      <button class="boton boton--secundario" value="no">Cancelar</button>
+      <button class="boton" value="si">Confirmar</button>
+    </form>
+  </dialog>
+</body>
+</html>
