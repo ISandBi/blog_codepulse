@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block titulo %}Reportar{% endblock %}
+{% block contenido %}
+<h1>Reportar {{ tipo|lower }}</h1>
+<p>Tu reporte es privado: solo lo ven los administradores.</p>
+<form method="post" class="panel-formulario" data-validar novalidate>{% csrf_token %}{% include "componentes/campos.html" %}<button class="boton boton--peligro">Enviar reporte</button></form>
+{% endblock %}

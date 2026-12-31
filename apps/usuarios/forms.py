@@ -1,7 +1,12 @@
+from datetime import date
+
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+
+from apps.moderacion.filtro import SinGroserias
+from apps.moderacion.forms import CampoFoto
 
 from .models import Identificador, Usuario, validar_identificador
 
@@ -20,7 +25,30 @@ class EntrarForm(AuthenticationForm):
         return self.cleaned_data["username"].strip().lower()
 
 
-class RegistroForm(forms.Form):
+EDAD_MINIMA = 13
+
+
+def validar_nacimiento(fecha):
+    hoy = date.today()
+    edad = hoy.year - fecha.year - ((hoy.month, hoy.day) < (fecha.month, fecha.day))
+    if fecha > hoy or edad > 120:
+        raise ValidationError("Revisa la fecha de nacimiento.")
+    if edad < EDAD_MINIMA:
+        raise ValidationError(f"Debes tener al menos {EDAD_MINIMA} años para registrarte.")
+
+
+class CampoNacimiento(forms.DateField):
+    def __init__(self, **kwargs):
+        super().__init__(
+            label="Fecha de nacimiento",
+            widget=forms.DateInput(attrs={"type": "date", "autocomplete": "bday"}, format="%Y-%m-%d"),
+            validators=[validar_nacimiento],
+            help_text="Es privada: no se muestra a nadie.",
+            **kwargs,
+        )
+
+
+class RegistroForm(SinGroserias, forms.Form):
     nombre = forms.CharField(max_length=60, widget=forms.TextInput(attrs={"autocomplete": "name"}))
     alias = forms.CharField(
         label="Nombre de usuario", max_length=30, validators=[validar_identificador],
@@ -28,11 +56,13 @@ class RegistroForm(forms.Form):
         help_text="Así te mencionarán: @tu-nombre. No se puede cambiar después.",
     )
     email = forms.EmailField(label="Correo", widget=forms.EmailInput(attrs={"autocomplete": "email"}))
+    fecha_nacimiento = CampoNacimiento()
     password = forms.CharField(
         label="Contraseña",
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password", "minlength": 8}),
         help_text="Mínimo 8 caracteres, que no sean solo números.",
     )
+    foto = CampoFoto(label="Foto de perfil (opcional)")
 
     def clean_alias(self):
         alias = self.cleaned_data["alias"]
@@ -56,7 +86,7 @@ class RegistroForm(forms.Form):
         return datos
 
 
-class PerfilForm(forms.ModelForm):
+class PerfilForm(SinGroserias, forms.ModelForm):
     class Meta:
         model = Usuario
         fields = ["nombre"]
@@ -64,3 +94,13 @@ class PerfilForm(forms.ModelForm):
 
 class AliasForm(forms.Form):
     alias = forms.CharField(label="Nombre de usuario", max_length=30, validators=[validar_identificador])
+
+
+class NacimientoForm(forms.Form):
+    """Para cuentas anteriores: se registra una sola vez."""
+
+    fecha_nacimiento = CampoNacimiento()
+
+
+class AliasLimpioForm(SinGroserias, AliasForm):
+    pass

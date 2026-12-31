@@ -2,7 +2,7 @@
 {% block titulo %}Crear grupo{% endblock %}
 {% block contenido %}
 <h1>Crear grupo</h1>
-<form method="post" class="panel-formulario" data-validar novalidate>
+<form method="post" enctype="multipart/form-data" class="panel-formulario" data-validar novalidate>
   {% csrf_token %}{% include "componentes/campos.html" %}
   <button class="boton">Crear grupo</button>
 </form>

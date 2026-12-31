@@ -2,9 +2,10 @@
 {% block titulo %}{{ persona.nombre }}{% endblock %}
 {% block contenido %}
 <header class="cabecera-perfil">
-  <span class="avatar avatar--grande" aria-hidden="true">{{ persona.inicial }}</span>
+  {% include "componentes/avatar.html" with objeto=persona grupo=False grande=True %}
   <h1>{{ persona.nombre }} {% if persona.verificado %}{% include "componentes/insignia.html" %}{% endif %}</h1>
   <p class="meta">@{{ persona.alias }} · {{ persona.get_rol_display }} · desde {{ persona.fecha_registro|date:"F Y" }}</p>
+  {% if persona != user %}<p><a class="reportar" href="{% url 'moderacion:reportar' 'persona' persona.pk %}">Reportar perfil</a></p>{% endif %}
   {% if persona == user %}<a class="boton boton--secundario" href="{% url 'usuarios:perfil' %}">Editar mi perfil</a>{% endif %}
 </header>
 {% if grupos %}<h2>Grupos</h2>{% for g in grupos %}{% include "componentes/grupo.html" %}{% endfor %}{% endif %}

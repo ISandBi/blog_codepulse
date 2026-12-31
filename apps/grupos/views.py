@@ -5,6 +5,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.errores import ReglaDeNegocio
+from apps.moderacion import services as moderacion
+from apps.moderacion.forms import FotoForm
 
 from . import permissions, selectors, services
 from .forms import DiscusionForm, GrupoForm, RespuestaForm
@@ -48,10 +50,16 @@ def nuevo(request):
     if not request.user.puede_publicar:
         messages.error(request, "Solo autores y administradores pueden crear grupos.")
         return redirect("grupos:lista")
-    form = GrupoForm(request.POST or None)
+    form = GrupoForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
-        grupo = _intentar(request, lambda: services.crear(usuario=request.user, **form.cleaned_data), "Grupo creado.")
+        datos = dict(form.cleaned_data)
+        foto = datos.pop("foto")
+        grupo = _intentar(request, lambda: services.crear(usuario=request.user, **datos), "Grupo creado.")
         if grupo:
+            if foto:
+                moderacion.subir_foto(autor=request.user, imagen=foto, grupo=grupo)
+                if not request.user.es_admin:
+                    messages.success(request, "La foto se verá cuando un administrador la apruebe.")
             return redirect("grupos:detalle", slug=grupo.slug)
     return render(request, "grupos/nuevo.html", {"form": form})
 
@@ -90,6 +98,8 @@ def detalle(request, slug):
             "pendiente": grupo.solicitudes.filter(usuario=request.user, estado="pendiente").exists(),
             "pagina": Paginator(discusiones, 15).get_page(request.GET.get("pagina")),
             "form": form,
+            "foto_form": FotoForm(),
+            "foto_pendiente": grupo.fotos.filter(estado="pendiente").first(),
         },
     )
 

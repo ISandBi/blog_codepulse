@@ -22,6 +22,7 @@ class Grupo(models.Model):
     acceso = models.CharField(max_length=10, choices=Acceso.choices, default=Acceso.PUBLICO)
     color = models.CharField("identidad visual", max_length=10, choices=Color.choices, default=Color.VIOLETA)
     activo = models.BooleanField(default=True)
+    foto = models.ForeignKey("moderacion.Foto", null=True, blank=True, editable=False, on_delete=models.SET_NULL, related_name="+")
     creador = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="grupos_creados")
     creado_en = models.DateTimeField(auto_now_add=True)
     busqueda = models.TextField(editable=False, blank=True)
@@ -39,10 +40,6 @@ class Grupo(models.Model):
     @property
     def es_privado(self):
         return self.acceso == self.Acceso.PRIVADO
-
-    @property
-    def inicial(self):
-        return self.nombre[:1].upper()
 
 
 class Membresia(models.Model):

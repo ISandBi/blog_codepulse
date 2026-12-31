@@ -7,6 +7,7 @@
   <h1>{{ discusion.titulo }}</h1>
   {% include "componentes/autor.html" with persona=discusion.autor fecha=discusion.creada_en %}
   <div class="lectura">{{ discusion.contenido|con_menciones:discusion.menciones|linebreaks }}</div>
+  <p><a class="reportar" href="{% url 'moderacion:reportar' 'discusion' discusion.pk %}">Reportar discusión</a></p>
   {% if modera or participa and discusion.autor == user %}<form method="post" action="{% url 'grupos:ocultar_discusion' discusion.pk %}" data-confirmar="¿Eliminar esta discusión?" class="acciones">{% csrf_token %}<button class="boton boton--peligro">Eliminar</button></form>{% endif %}
 </article>
 <h2>Respuestas</h2>
@@ -14,6 +15,7 @@
   <article class="tarjeta">
     {% include "componentes/autor.html" with persona=r.autor fecha=r.creada_en %}
     <div>{{ r.contenido|con_menciones:r.menciones|linebreaks }}</div>
+    <p><a class="reportar" href="{% url 'moderacion:reportar' 'respuesta' r.pk %}">Reportar respuesta</a></p>
     {% if modera or participa and r.autor == user %}<form method="post" action="{% url 'grupos:ocultar_respuesta' r.pk %}" data-confirmar="¿Eliminar esta respuesta?" class="acciones">{% csrf_token %}<button class="boton boton--peligro">Eliminar</button></form>{% endif %}
   </article>
 {% empty %}<p class="nota">Aún no hay respuestas.</p>{% endfor %}

@@ -1,0 +1,20 @@
+{% extends "panel/base.html" %}
+{% block titulo %}Reportes{% endblock %}
+{% block panel %}
+{% for r, objeto in items %}
+  <article class="revision">
+    <p class="meta"><strong>{{ r.get_tipo_display }}</strong> · reportó {{ r.autor.nombre }}</p>
+    <h2>{{ r.get_motivo_display }}</h2>
+    {% if r.detalle %}<p>{{ r.detalle }}</p>{% endif %}
+    {% if not objeto %}<p class="nota">El contenido ya no está visible.</p>
+    {% elif r.tipo == "publicacion" %}<p><a href="{% url 'publicaciones:detalle' objeto.pk %}">{{ objeto.revision_publicada.titulo }}</a></p>
+    {% elif r.tipo == "discusion" %}<p><a href="{% url 'grupos:discusion' objeto.pk %}">{{ objeto.titulo }}</a></p><p>{{ objeto.contenido|truncatewords:40 }}</p>
+    {% elif r.tipo == "respuesta" %}<p><a href="{% url 'grupos:discusion' objeto.discusion_id %}">Ver conversación</a></p><p>{{ objeto.contenido|truncatewords:40 }}</p>
+    {% elif r.tipo == "persona" %}<p><a href="{% url 'usuarios:publico' objeto.alias %}">@{{ objeto.alias }}</a></p>
+    {% else %}<p><a href="{% url 'grupos:detalle' objeto.slug %}">{{ objeto.nombre }}</a></p>{% endif %}
+    <form method="post" action="{% url 'panel:resolver_reporte' r.pk %}" class="acciones">{% csrf_token %}
+      <button class="boton boton--secundario" name="decision" value="descartar">Descartar</button>
+      <button class="boton boton--peligro" name="decision" value="retirar">{% if r.tipo == "persona" or r.tipo == "grupo" %}Quitar foto{% else %}Ocultar contenido{% endif %}</button></form>
+  </article>
+{% empty %}<div class="vacio">{% include "componentes/pulso.html" %}<h2>No hay reportes</h2><a class="boton" href="{% url 'explorar:inicio' %}">Explorar la comunidad</a></div>{% endfor %}
+{% endblock %}

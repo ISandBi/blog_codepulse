@@ -2,10 +2,19 @@
 {% block titulo %}Mi cuenta{% endblock %}
 {% block contenido %}
 <header class="cabecera-perfil">
-  <span class="avatar avatar--grande" aria-hidden="true">{{ user.inicial }}</span>
+  {% include "componentes/avatar.html" with objeto=user grupo=False grande=True %}
   <h1>{{ user.nombre }} {% if user.verificado %}{% include "componentes/insignia.html" %}{% endif %}</h1>
   <p class="meta">@{{ user.alias }} · {{ user.email }} · {{ user.get_rol_display }}</p>
 </header>
+{% url 'moderacion:foto_perfil' as accion_foto %}
+<details {% if foto_pendiente %}open{% endif %}><summary class="boton boton--secundario">Cambiar foto de perfil</summary>
+  {% include "componentes/cambiar_foto.html" with accion=accion_foto tiene_foto=user.foto_id %}
+</details>
+{% if not user.fecha_nacimiento %}
+  <form method="post" action="{% url 'usuarios:nacimiento' %}" class="panel-formulario">{% csrf_token %}
+    <h2>Falta tu fecha de nacimiento</h2>
+    {% include "componentes/campos.html" with form=nacimiento_form %}<button class="boton">Guardar fecha</button></form>
+{% endif %}
 {% if not user.alias_fijado %}
   <form method="post" action="{% url 'usuarios:alias' %}" class="panel-formulario">{% csrf_token %}
     <h2>Elige tu nombre de usuario</h2><p class="nota">Te asignamos uno automáticamente. Puedes cambiarlo una sola vez.</p>

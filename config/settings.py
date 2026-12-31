@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.menciones",
     "apps.verificacion",
     "apps.explorar",
+    "apps.moderacion",
 ]
 
 MIDDLEWARE = [
@@ -120,6 +121,9 @@ LANGUAGE_CODE = "es-mx"
 TIME_ZONE = "America/Mexico_City"
 USE_I18N = True
 USE_TZ = True
+
+# Fotos subidas. No se publican como archivos: las entrega una vista con permisos.
+MEDIA_ROOT = Path(os.environ.get("DJANGO_MEDIA_ROOT") or BASE_DIR / "media")
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]

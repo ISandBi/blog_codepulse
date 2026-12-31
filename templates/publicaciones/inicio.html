@@ -15,6 +15,7 @@
     <a href="{% url 'usuarios:publico' user.alias %}">Mi perfil</a>
   </nav>
 </header>
+{% if not user.fecha_nacimiento %}<p class="aviso">Completa tu perfil: <a href="{% url 'usuarios:perfil' %}">agrega tu fecha de nacimiento</a>.</p>{% endif %}
 <div class="columnas">
   <section aria-labelledby="t-feed">
     <h2 id="t-feed">Publicaciones recientes</h2>

@@ -9,6 +9,7 @@
   <p class="meta">{{ publicacion.publicada_en|date:"j M Y" }}{% if publicacion.revision_publicada.resuelta_en|date:"Ymd" != publicacion.publicada_en|date:"Ymd" %} · editado {{ publicacion.revision_publicada.resuelta_en|date:"j M Y" }}{% endif %}</p>
   {% include "componentes/pulso.html" %}
   <div class="lectura">{{ publicacion.revision_publicada.contenido|con_menciones:publicacion.revision_publicada.menciones|linebreaks }}</div>
+  <p><a class="reportar" href="{% url 'moderacion:reportar' 'publicacion' publicacion.pk %}">Reportar publicación</a></p>
   <div class="acciones">
     {% if publicacion.autor == user and user.puede_publicar %}<a class="boton boton--secundario" href="{% url 'publicaciones:editar' publicacion.pk %}">Editar</a>{% endif %}
     {% if user.es_admin %}

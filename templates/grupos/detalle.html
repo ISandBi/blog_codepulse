@@ -2,7 +2,7 @@
 {% block titulo %}{{ grupo.nombre }}{% endblock %}
 {% block contenido %}
 <header class="cabecera-grupo grupo--{{ grupo.color }}">
-  <span class="emblema emblema--grande" aria-hidden="true">{{ grupo.inicial }}</span>
+  {% include "componentes/avatar.html" with objeto=grupo grupo=True grande=True %}
   <h1>{{ grupo.nombre }}</h1>
   <p>{{ grupo.descripcion }}</p>
   <p class="meta">@{{ grupo.slug }} · {{ total }} integrante{{ total|pluralize }} · {% if grupo.es_privado %}Privado{% else %}Público{% endif %}{% if not grupo.activo %} · Archivado{% endif %}</p>
@@ -17,6 +17,14 @@
   {% if administra %}<form method="post" action="{% url 'grupos:archivar' grupo.slug %}" data-confirmar="¿{% if grupo.activo %}Archivar{% else %}Reactivar{% endif %} este grupo?">{% csrf_token %}<input type="hidden" name="activo" value="{% if grupo.activo %}0{% else %}1{% endif %}"><button class="boton boton--peligro">{% if grupo.activo %}Archivar{% else %}Reactivar{% endif %}</button></form>{% endif %}
 </div>
 <p class="meta">A cargo: {% for m in responsables %}<a href="{% url 'usuarios:publico' m.usuario.alias %}">{{ m.usuario.nombre }}</a> ({{ m.get_rol_display|lower }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>
+
+{% if administra %}
+  {% url 'moderacion:foto_grupo' grupo.slug as accion_foto %}
+  <details {% if foto_pendiente %}open{% endif %}><summary class="boton boton--secundario">Cambiar foto del grupo</summary>
+    {% include "componentes/cambiar_foto.html" with accion=accion_foto tiene_foto=grupo.foto_id %}
+  </details>
+{% endif %}
+<p><a class="reportar" href="{% url 'moderacion:reportar' 'grupo' grupo.pk %}">Reportar grupo</a></p>
 
 {% if ingresos %}
   <h2>Solicitudes de ingreso</h2>

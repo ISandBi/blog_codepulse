@@ -5,11 +5,11 @@ from apps.errores import ReglaDeNegocio
 from .models import Identificador, Rol, Usuario, reservar_identificador
 
 
-def registrar(*, email, nombre, password, alias=""):
+def registrar(*, email, nombre, password, alias="", fecha_nacimiento=None):
     """Registro abierto y gratuito. Toda cuenta nueva empieza como lector."""
     try:
         with transaction.atomic():
-            usuario = Usuario.objects.create_user(email=email, nombre=nombre, password=password, alias=alias)
+            usuario = Usuario.objects.create_user(email=email, nombre=nombre, password=password, alias=alias, fecha_nacimiento=fecha_nacimiento)
     except IntegrityError:
         raise ReglaDeNegocio("Ese correo o nombre de usuario ya está en uso.") from None
     return usuario

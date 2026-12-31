@@ -9,6 +9,7 @@ urlpatterns = [
     path("registro/", views.registro, name="registro"),
     path("perfil/", views.perfil, name="perfil"),
     path("u/<slug:alias>/", views.publico, name="publico"),
+    path("nacimiento/", views.guardar_nacimiento, name="nacimiento"),
     path("alias/", views.elegir_alias, name="alias"),
     path("contrasena/", views.CambiarPassword.as_view(), name="password"),
 ]

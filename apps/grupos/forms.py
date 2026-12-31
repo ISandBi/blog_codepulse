@@ -1,11 +1,15 @@
 from django import forms
 
+from apps.moderacion.filtro import SinGroserias
+from apps.moderacion.forms import CampoFoto
 from apps.usuarios.models import Identificador, validar_identificador
 
 from .models import Discusion, Grupo, Respuesta
 
 
-class GrupoForm(forms.ModelForm):
+class GrupoForm(SinGroserias, forms.ModelForm):
+    foto = CampoFoto(label="Foto del grupo (opcional)")
+
     class Meta:
         model = Grupo
         fields = ["nombre", "slug", "descripcion", "acceso", "color"]
@@ -23,14 +27,14 @@ class GrupoForm(forms.ModelForm):
         pass  # Lo garantiza la reserva del identificador.
 
 
-class DiscusionForm(forms.ModelForm):
+class DiscusionForm(SinGroserias, forms.ModelForm):
     class Meta:
         model = Discusion
         fields = ["titulo", "contenido"]
         widgets = {"contenido": forms.Textarea(attrs={"rows": 5, "data-menciones": True})}
 
 
-class RespuestaForm(forms.ModelForm):
+class RespuestaForm(SinGroserias, forms.ModelForm):
     class Meta:
         model = Respuesta
         fields = ["contenido"]

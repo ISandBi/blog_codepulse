@@ -1,15 +1,12 @@
-/* El degradado inverso vive en ::after y solo cambia su opacidad. */
-.boton { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem 1.25rem; border: 1px solid transparent; border-radius: 8px; background: var(--grad-marca) border-box; color: #fff; font: 700 var(--texto-m) var(--fuente-ui); text-decoration: none; cursor: pointer; transition: transform var(--medio) var(--curva-salida), box-shadow var(--medio) var(--curva-suave); }
-.boton::after { content: ""; position: absolute; inset: -1px; z-index: -1; background: var(--grad-marca-inverso); opacity: 0; transition: opacity var(--medio) var(--curva-suave); }
-.boton:hover { transform: translateY(-1px); box-shadow: var(--resplandor); }
-.boton:hover::after { opacity: 1; }
-.boton:active { transform: scale(.97); transition-duration: var(--rapido); }
-.boton--secundario, .boton--peligro { background: transparent; }
-.boton--secundario { color: var(--enlace); border-color: var(--enlace); }
-.boton--peligro { color: var(--acento); border-color: var(--acento); }
-.boton--secundario::after, .boton--peligro::after { background: var(--grad-superficie); }
-.boton--secundario:hover, .boton--peligro:hover { box-shadow: var(--sombra); }
+/* Sin relleno: ::before dibuja el borde degradado y ::after el pulso del hover. */
+.boton { --borde: var(--grad-titulo); --pulso: var(--morado-intenso); position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem 1.25rem; border: 0; border-radius: 999px; background: transparent; color: var(--texto); font: 700 var(--texto-m) var(--fuente-ui); text-decoration: none; cursor: pointer; transition: transform var(--rapido) var(--curva-salida); }
+.boton::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: var(--borde); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+.boton::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--pulso); opacity: 0; pointer-events: none; }
+.boton:active { transform: scale(.97); }
+.boton--secundario { --borde: linear-gradient(var(--enlace), var(--enlace)); }
+.boton--peligro { --borde: linear-gradient(var(--acento), var(--acento)); --pulso: var(--acento); }
 .boton--ancho { width: 100%; min-height: 48px; }
+@media (forced-colors: active) { .boton { border: 1px solid; } }
 .acciones { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-end; margin-top: 1rem; }
 
 .campo { margin-bottom: 1.125rem; }
@@ -43,7 +40,7 @@ input[type=checkbox] { width: 20px; min-height: 20px; height: 20px; accent-color
 
 .meta { font-size: .875rem; color: var(--texto-suave); margin: 0 0 .5rem; }
 .meta strong { color: var(--texto); margin-right: .25rem; }
-.avatar { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: .5rem; border-radius: 50%; background: var(--grad-marca); color: #fff; font: 700 var(--texto-s) var(--fuente-ui); flex: none; }
+.avatar { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: .5rem; border-radius: 50%; overflow: hidden; background: var(--grad-marca); color: #fff; flex: none; }
 .avatar--grande { width: 64px; height: 64px; font-size: 1.5rem; }
 
 .estado { display: inline-block; font-size: .875rem; font-weight: 600; padding: .125rem .625rem; border-radius: 999px; border: 1px solid currentColor; color: var(--texto-suave); }
@@ -59,3 +56,13 @@ input[type=checkbox] { width: 20px; min-height: 20px; height: 20px; accent-color
 .dialogo { max-width: min(26rem, 92vw); border: 0; border-radius: 12px; padding: 1.25rem; background: var(--grad-superficie); color: var(--texto); border: 1px solid var(--linea); box-shadow: var(--sombra); }
 .dialogo[open] { animation: avisar var(--medio) var(--curva-salida); }
 .dialogo::backdrop { background: rgb(16 13 20 / .65); }
+.avatar svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar--grupo { width: 52px; height: 52px; margin: 0; background: linear-gradient(140deg, var(--g1), var(--g2)); }
+.avatar--grande { width: 88px; height: 88px; }
+input[type=file] { padding: .5rem; }
+input[type=file]::file-selector-button { min-height: 36px; margin-right: .75rem; padding: 0 1rem; border: 2px solid var(--morado-intenso); border-radius: 999px; background: transparent; color: var(--texto); font: 700 var(--texto-s) var(--fuente-ui); cursor: pointer; }
+.vista-foto { display: block; width: min(100%, 16rem); height: auto; border-radius: 50%; margin: 0 auto; }
+.reportar { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--texto-s); color: var(--texto-suave); position: relative; z-index: 1; }
+details > summary.boton { list-style: none; margin-bottom: 1rem; }
+details > summary.boton::-webkit-details-marker { display: none; }

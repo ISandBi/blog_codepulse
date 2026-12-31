@@ -49,6 +49,7 @@ for (const form of document.querySelectorAll("form[data-validar]")) {
     campo.addEventListener("blur", () => { if (campo.value) revisar(campo); });
   }
   form.addEventListener("submit", (evento) => {
+    if (evento.submitter?.formNoValidate) return;
     const malos = campos.filter((campo) => !revisar(campo));
     if (malos.length) {
       evento.preventDefault();

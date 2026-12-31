@@ -1,9 +1,11 @@
 from django import forms
 
+from apps.moderacion.filtro import SinGroserias
+
 from .models import Revision
 
 
-class TextoForm(forms.ModelForm):
+class TextoForm(SinGroserias, forms.ModelForm):
     class Meta:
         model = Revision
         fields = ["titulo", "contenido"]

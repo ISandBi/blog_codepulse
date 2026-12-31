@@ -1,5 +1,5 @@
 <article class="tarjeta grupo grupo--{{ g.color }}">
-  <span class="emblema" aria-hidden="true">{{ g.inicial }}</span>
+  {% include "componentes/avatar.html" with objeto=g grupo=True grande=False %}
   <div class="grupo-datos">
     <h3><a class="estirado" href="{% url 'grupos:detalle' g.slug %}">{{ g.nombre }}</a></h3>
     <p class="extracto">{{ g.descripcion|truncatechars:110 }}</p>

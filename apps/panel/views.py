@@ -4,6 +4,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 
 from apps.errores import ReglaDeNegocio
+from apps.moderacion import services as moderacion
+from apps.moderacion.models import Foto, Reporte
 from apps.permisos import SoloAdmin
 from apps.publicaciones import selectors
 from apps.publicaciones import services as publicaciones
@@ -158,3 +160,37 @@ class RevocarVerificacion(Accion):
 
     def ejecutar(self, pk):
         verificacion.revocar(usuario=get_object_or_404(Usuario, pk=pk), admin=self.request.user)
+
+
+class Fotos(SoloAdmin, View):
+    def get(self, request):
+        fotos = Foto.objects.filter(estado="pendiente").select_related("subida_por", "para_usuario", "para_grupo")
+        return render(request, "panel/fotos.html", {"fotos": fotos})
+
+
+class ResolverFoto(Accion):
+    destino = "panel:fotos"
+    exito = "Foto revisada."
+
+    def ejecutar(self, pk):
+        moderacion.resolver_foto(foto=get_object_or_404(Foto, pk=pk), admin=self.request.user, aprobar=self._decision())
+
+
+class Reportes(SoloAdmin, View):
+    def get(self, request):
+        pendientes = Reporte.objects.filter(estado="pendiente").select_related("autor")
+        items = [(r, moderacion.objeto_reportable(r.tipo, r.objeto_id, request.user)) for r in pendientes]
+        return render(request, "panel/reportes.html", {"items": items})
+
+
+class ResolverReporte(Accion):
+    destino = "panel:reportes"
+    exito = "Reporte resuelto."
+
+    def ejecutar(self, pk):
+        decision = self.request.POST.get("decision")
+        if decision not in ("retirar", "descartar"):
+            raise ReglaDeNegocio("Elige una acción.")
+        moderacion.resolver_reporte(
+            reporte=get_object_or_404(Reporte, pk=pk), admin=self.request.user, retirar=decision == "retirar"
+        )

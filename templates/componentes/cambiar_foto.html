@@ -1,0 +1,8 @@
+<form method="post" action="{{ accion }}" enctype="multipart/form-data" class="panel-formulario" data-validar novalidate>
+  {% csrf_token %}
+  {% if foto_pendiente %}<p><span class="estado estado--pendiente">Foto en revisión</span></p>
+    <span class="avatar avatar--grande"><img src="{% url 'moderacion:foto' foto_pendiente.pk %}" alt="Tu foto en revisión" width="512" height="512"></span>{% endif %}
+  {% include "componentes/campos.html" with form=foto_form %}
+  <div class="acciones acciones--inicio"><button class="boton">Subir foto</button>
+    {% if tiene_foto or foto_pendiente %}<button class="boton boton--peligro" name="accion" value="quitar" formnovalidate>Quitar foto</button>{% endif %}</div>
+</form>

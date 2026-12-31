@@ -68,6 +68,8 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     alias_fijado = models.BooleanField(default=True)
     # Solo lo cambia el servicio de verificación.
     verificado = models.BooleanField(default=False)
+    fecha_nacimiento = models.DateField("fecha de nacimiento", null=True, blank=True)
+    foto = models.ForeignKey("moderacion.Foto", null=True, blank=True, editable=False, on_delete=models.SET_NULL, related_name="+")
     busqueda = models.CharField(max_length=120, editable=False, blank=True)
     rol = models.CharField(max_length=10, choices=Rol.choices, default=Rol.LECTOR)
     fecha_registro = models.DateTimeField(default=timezone.now)
@@ -110,7 +112,3 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     @property
     def puede_publicar(self):
         return self.rol in (Rol.AUTOR, Rol.ADMIN)
-
-    @property
-    def inicial(self):
-        return self.nombre[:1].upper()

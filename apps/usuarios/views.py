@@ -13,10 +13,12 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from apps.errores import ReglaDeNegocio
 from apps.grupos.selectors import grupos_visibles_de
+from apps.moderacion import services as moderacion
+from apps.moderacion.forms import FotoForm
 from apps.publicaciones.selectors import publicadas
 
 from . import services
-from .forms import AliasForm, EntrarForm, PerfilForm, RegistroForm
+from .forms import AliasForm, AliasLimpioForm, EntrarForm, NacimientoForm, PerfilForm, RegistroForm
 from .models import Usuario
 
 
@@ -59,11 +61,12 @@ def _contar_registro(request):
 def registro(request):
     if request.user.is_authenticated:
         return redirect("publicaciones:inicio")
-    form = RegistroForm(request.POST or None)
+    form = RegistroForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and _demasiados_registros(request):
         form.add_error(None, "Se crearon muchas cuentas desde tu red. Inténtalo en una hora.")
     elif request.method == "POST" and form.is_valid():
-        datos = form.cleaned_data
+        datos = dict(form.cleaned_data)
+        foto = datos.pop("foto")
         try:
             usuario = services.registrar(**datos)
         except ReglaDeNegocio as error:
@@ -72,6 +75,8 @@ def registro(request):
             form.add_error("email", "Ya hay una cuenta con ese correo.")
         else:
             _contar_registro(request)
+            if foto:
+                moderacion.subir_foto(autor=usuario, imagen=foto, usuario=usuario)
             login(request, usuario, backend="django.contrib.auth.backends.ModelBackend")
             messages.success(request, f"¡Bienvenido, {usuario.nombre}!")
             return redirect("publicaciones:inicio")
@@ -87,13 +92,33 @@ def perfil(request):
     return render(
         request,
         "usuarios/perfil.html",
-        {"form": form, "alias_form": AliasForm(initial={"alias": request.user.alias})},
+        {
+            "form": form,
+            "alias_form": AliasForm(initial={"alias": request.user.alias}),
+            "foto_form": FotoForm(),
+            "foto_pendiente": request.user.fotos.filter(estado="pendiente").first(),
+            "nacimiento_form": NacimientoForm(),
+        },
     )
 
 
 @require_POST
+def guardar_nacimiento(request):
+    form = NacimientoForm(request.POST)
+    if request.user.fecha_nacimiento:
+        messages.error(request, "Tu fecha de nacimiento ya está registrada.")
+    elif not form.is_valid():
+        messages.error(request, " ".join(form.errors["fecha_nacimiento"]))
+    else:
+        request.user.fecha_nacimiento = form.cleaned_data["fecha_nacimiento"]
+        request.user.save(update_fields=["fecha_nacimiento"])
+        messages.success(request, "Fecha guardada.")
+    return redirect("usuarios:perfil")
+
+
+@require_POST
 def elegir_alias(request):
-    form = AliasForm(request.POST)
+    form = AliasLimpioForm(request.POST)
     if not form.is_valid():
         messages.error(request, " ".join(form.errors["alias"]))
     else:
