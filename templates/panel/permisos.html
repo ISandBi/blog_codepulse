@@ -1,9 +1,10 @@
 {% extends "panel/base.html" %}
+{% load fechas %}
 {% block titulo %}Solicitudes de autor{% endblock %}
 {% block panel %}
 {% for s in solicitudes %}
   <article class="revision">
-    <p class="meta"><strong>{{ s.usuario.nombre }}</strong> · {{ s.usuario.email }} · hace {{ s.creada_en|timesince }}</p>
+    <p class="meta"><strong>{{ s.usuario.nombre }}</strong> · {{ s.usuario.email }} · {{ s.creada_en|hace }}</p>
     <h2>{{ s.tipo_contenido }}</h2>
     <div class="lectura">{{ s.motivo|linebreaks }}</div>
     <form method="post" action="{% url 'panel:resolver_permiso' s.pk %}">

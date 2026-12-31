@@ -1,5 +1,6 @@
 from apps.publicaciones.selectors import revisiones_pendientes
 from apps.solicitudes.models import SolicitudAutor
+from apps.verificacion.models import SolicitudVerificacion
 
 
 def pendientes(request):
@@ -9,4 +10,10 @@ def pendientes(request):
         return {}
     textos = revisiones_pendientes().count()
     permisos = SolicitudAutor.objects.filter(estado=SolicitudAutor.Estado.PENDIENTE).count()
-    return {"textos_pendientes": textos, "permisos_pendientes": permisos, "total_pendientes": textos + permisos}
+    verificaciones = SolicitudVerificacion.objects.filter(estado="pendiente").count()
+    return {
+        "textos_pendientes": textos,
+        "permisos_pendientes": permisos,
+        "verificaciones_pendientes": verificaciones,
+        "total_pendientes": textos + permisos + verificaciones,
+    }

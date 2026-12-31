@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block titulo %}{{ grupo.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera-grupo grupo--{{ grupo.color }}">
+  <span class="emblema emblema--grande" aria-hidden="true">{{ grupo.inicial }}</span>
+  <h1>{{ grupo.nombre }}</h1>
+  <p>{{ grupo.descripcion }}</p>
+  <p class="meta">@{{ grupo.slug }} · {{ total }} integrante{{ total|pluralize }} · {% if grupo.es_privado %}Privado{% else %}Público{% endif %}{% if not grupo.activo %} · Archivado{% endif %}</p>
+</header>
+<div class="acciones acciones--inicio">
+  {% if propia %}
+    <span class="estado estado--aprobada">{{ propia.get_rol_display }}</span>
+    {% if propia.rol != "propietario" %}<form method="post" action="{% url 'grupos:abandonar' grupo.slug %}" data-confirmar="¿Salir de {{ grupo.nombre }}?">{% csrf_token %}<button class="boton boton--secundario">Abandonar</button></form>{% endif %}
+  {% elif pendiente %}<span class="estado estado--pendiente">Solicitud pendiente</span>
+  {% elif grupo.activo %}<form method="post" action="{% url 'grupos:unirse' grupo.slug %}">{% csrf_token %}<button class="boton">{% if grupo.es_privado %}Solicitar acceso{% else %}Unirme{% endif %}</button></form>
+  {% endif %}
+  {% if administra %}<form method="post" action="{% url 'grupos:archivar' grupo.slug %}" data-confirmar="¿{% if grupo.activo %}Archivar{% else %}Reactivar{% endif %} este grupo?">{% csrf_token %}<input type="hidden" name="activo" value="{% if grupo.activo %}0{% else %}1{% endif %}"><button class="boton boton--peligro">{% if grupo.activo %}Archivar{% else %}Reactivar{% endif %}</button></form>{% endif %}
+</div>
+<p class="meta">A cargo: {% for m in responsables %}<a href="{% url 'usuarios:publico' m.usuario.alias %}">{{ m.usuario.nombre }}</a> ({{ m.get_rol_display|lower }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>
+
+{% if ingresos %}
+  <h2>Solicitudes de ingreso</h2>
+  {% for s in ingresos %}
+    <article class="tarjeta compacta">
+      {% include "componentes/autor.html" with persona=s.usuario fecha=s.creada_en %}
+      <form method="post" action="{% url 'grupos:ingreso' s.pk %}" class="acciones">{% csrf_token %}
+        <button class="boton boton--peligro" name="decision" value="rechazar">Rechazar</button><button class="boton" name="decision" value="aprobar">Aprobar</button></form>
+    </article>
+  {% endfor %}
+{% endif %}
+
+{% if visible %}
+  {% if participa %}
+    <details class="panel-formulario" {% if form.errors %}open{% endif %}><summary>Iniciar una discusión</summary>
+      <form method="post" data-validar novalidate>{% csrf_token %}{% include "componentes/campos.html" %}<button class="boton">Publicar discusión</button></form>
+    </details>
+  {% endif %}
+  <h2>Discusiones</h2>
+  {% for d in pagina %}
+    <article class="tarjeta">
+      {% include "componentes/autor.html" with persona=d.autor fecha=d.creada_en %}
+      <h3><a class="estirado" href="{% url 'grupos:discusion' d.pk %}">{{ d.titulo }}</a></h3>
+      <p class="extracto">{{ d.contenido|truncatewords:24 }}</p>
+    </article>
+  {% empty %}
+    <div class="vacio">{% include "componentes/pulso.html" %}<h3>Nadie ha abierto conversación</h3><p>{% if participa %}Abre la primera con el botón de arriba.{% else %}Únete para empezar una.{% endif %}</p></div>
+  {% endfor %}
+  {% include "componentes/paginas.html" %}
+  <details><summary>Integrantes ({{ total }})</summary>
+    {% for m in miembros %}
+      <article class="gestion">
+        <div>{% include "componentes/autor.html" with persona=m.usuario fecha=None %}<p class="meta">{{ m.get_rol_display }}</p></div>
+        {% if modera and m.rol != "propietario" %}
+        <form method="post" action="{% url 'grupos:miembro' m.pk %}" class="controles" data-confirmar="¿Aplicar este cambio a {{ m.usuario.nombre }}?">{% csrf_token %}
+          {% if administra %}<button class="boton boton--secundario" name="accion" value="{% if m.rol == 'moderador' %}integrante{% else %}moderador{% endif %}">{% if m.rol == 'moderador' %}Quitar moderación{% else %}Hacer moderador{% endif %}</button>{% endif %}
+          {% if administra or m.rol == "integrante" %}<button class="boton boton--peligro" name="accion" value="expulsar">Retirar</button>{% endif %}
+        </form>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </details>
+{% else %}
+  <div class="vacio tarjeta">{% include "componentes/pulso.html" %}{% if grupo.activo %}<h2>Grupo privado</h2><p>Las discusiones y la lista de integrantes solo se muestran a quienes pertenecen al grupo.</p>{% else %}<h2>Grupo archivado</h2><p>Reactívalo para volver a ver y usar sus discusiones.</p>{% endif %}</div>
+{% endif %}
+{% endblock %}

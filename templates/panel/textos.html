@@ -1,9 +1,10 @@
 {% extends "panel/base.html" %}
+{% load fechas %}
 {% block titulo %}Textos pendientes{% endblock %}
 {% block panel %}
 {% for r in revisiones %}
   <article class="revision">
-    <p class="meta"><strong>{{ r.publicacion.autor.nombre }}</strong> · {% if r.publicacion.revision_publicada %}Edición de un texto publicado{% else %}Texto nuevo{% endif %} · hace {{ r.modificada_en|timesince }}</p>
+    <p class="meta"><strong>{{ r.publicacion.autor.nombre }}</strong> · {% if r.publicacion.revision_publicada %}Edición de un texto publicado{% else %}Texto nuevo{% endif %} · {{ r.modificada_en|hace }}</p>
     <h2>{{ r.titulo }}</h2>
     <div class="lectura">{{ r.contenido|linebreaks }}</div>
     {% if r.publicacion.revision_publicada %}

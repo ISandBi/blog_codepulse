@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load menciones %}
+{% block titulo %}{{ discusion.titulo }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{% url 'grupos:detalle' grupo.slug %}">← {{ grupo.nombre }}</a>
+<article class="articulo">
+  <h1>{{ discusion.titulo }}</h1>
+  {% include "componentes/autor.html" with persona=discusion.autor fecha=discusion.creada_en %}
+  <div class="lectura">{{ discusion.contenido|con_menciones:discusion.menciones|linebreaks }}</div>
+  {% if modera or participa and discusion.autor == user %}<form method="post" action="{% url 'grupos:ocultar_discusion' discusion.pk %}" data-confirmar="¿Eliminar esta discusión?" class="acciones">{% csrf_token %}<button class="boton boton--peligro">Eliminar</button></form>{% endif %}
+</article>
+<h2>Respuestas</h2>
+{% for r in respuestas %}
+  <article class="tarjeta">
+    {% include "componentes/autor.html" with persona=r.autor fecha=r.creada_en %}
+    <div>{{ r.contenido|con_menciones:r.menciones|linebreaks }}</div>
+    {% if modera or participa and r.autor == user %}<form method="post" action="{% url 'grupos:ocultar_respuesta' r.pk %}" data-confirmar="¿Eliminar esta respuesta?" class="acciones">{% csrf_token %}<button class="boton boton--peligro">Eliminar</button></form>{% endif %}
+  </article>
+{% empty %}<p class="nota">Aún no hay respuestas.</p>{% endfor %}
+{% if participa %}
+  <form method="post" class="panel-formulario" data-validar novalidate>{% csrf_token %}{% include "componentes/campos.html" %}<button class="boton">Responder</button></form>
+{% else %}<p class="nota">Únete al grupo para responder.</p>{% endif %}
+{% endblock %}

@@ -1,15 +1,45 @@
-import secrets
-from datetime import timedelta
-
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
-from django.db import models
+from django.core.validators import RegexValidator
+from django.db import IntegrityError, models, transaction
 from django.utils import timezone
+from django.utils.text import slugify
+
+from apps.texto import normalizar
 
 
 class Rol(models.TextChoices):
     LECTOR = "lector", "Lector"
     AUTOR = "autor", "Autor"
     ADMIN = "admin", "Administrador"
+
+
+validar_identificador = RegexValidator(
+    r"^[a-z0-9](?:[a-z0-9_-]{1,28})[a-z0-9]$",
+    "Usa de 3 a 30 caracteres: minúsculas sin acentos, números, guion o guion bajo.",
+)
+
+
+class Identificador(models.Model):
+    """Espacio de nombres de @: un nombre no puede ser a la vez de una persona y de un grupo."""
+
+    nombre = models.CharField(max_length=30, unique=True)
+
+
+def reservar_identificador(nombre):
+    """Aparta un nombre. Lanza IntegrityError si ya está tomado."""
+    with transaction.atomic():
+        Identificador.objects.create(nombre=nombre)
+
+
+def identificador_libre(base):
+    base = slugify(base)[:24].strip("-_") or "persona"
+    if len(base) < 3:
+        base = f"{base}-cp"
+    candidato, n = base, 1
+    while Identificador.objects.filter(nombre=candidato).exists():
+        n += 1
+        candidato = f"{base}-{n}"
+    return candidato
 
 
 class UsuarioManager(BaseUserManager):
@@ -34,6 +64,11 @@ class UsuarioManager(BaseUserManager):
 class Usuario(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField("correo electrónico", unique=True)
     nombre = models.CharField(max_length=60)
+    alias = models.CharField("nombre de usuario", max_length=30, unique=True, validators=[validar_identificador])
+    alias_fijado = models.BooleanField(default=True)
+    # Solo lo cambia el servicio de verificación.
+    verificado = models.BooleanField(default=False)
+    busqueda = models.CharField(max_length=120, editable=False, blank=True)
     rol = models.CharField(max_length=10, choices=Rol.choices, default=Rol.LECTOR)
     fecha_registro = models.DateTimeField(default=timezone.now)
     is_active = models.BooleanField("activo", default=True)
@@ -51,6 +86,19 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     def __str__(self):
         return self.nombre
 
+    def save(self, *args, **kwargs):
+        self.busqueda = normalizar(self.nombre, self.alias)
+        if kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = {*kwargs["update_fields"], "busqueda"}
+        with transaction.atomic():
+            if self._state.adding:
+                if not self.alias:
+                    self.alias = identificador_libre(self.nombre)
+                    self.alias_fijado = False  # Se asignó solo: puede elegirlo una vez.
+                    self.busqueda = normalizar(self.nombre, self.alias)
+                reservar_identificador(self.alias)
+            super().save(*args, **kwargs)
+
     @property
     def es_admin(self):
         return self.rol == Rol.ADMIN
@@ -66,29 +114,3 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     @property
     def inicial(self):
         return self.nombre[:1].upper()
-
-
-def generar_codigo():
-    return secrets.token_urlsafe(9)
-
-
-def fecha_de_expiracion():
-    return timezone.now() + timedelta(days=7)
-
-
-class Invitacion(models.Model):
-    codigo = models.CharField(max_length=20, unique=True, default=generar_codigo)
-    creada_por = models.ForeignKey(Usuario, on_delete=models.PROTECT, related_name="invitaciones")
-    usada_por = models.OneToOneField(
-        Usuario, null=True, blank=True, on_delete=models.SET_NULL, related_name="invitacion_usada"
-    )
-    usada_en = models.DateTimeField(null=True, blank=True)
-    creada_en = models.DateTimeField(auto_now_add=True)
-    expira_en = models.DateTimeField(default=fecha_de_expiracion)
-
-    class Meta:
-        ordering = ["-creada_en"]
-
-    @property
-    def vigente(self):
-        return self.usada_en is None and self.expira_en > timezone.now()

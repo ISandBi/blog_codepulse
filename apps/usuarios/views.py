@@ -1,17 +1,23 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_not_required
 from django.contrib.auth.views import LoginView, LogoutView, PasswordChangeView
+from django.core.cache import cache
 from django.db import IntegrityError
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.decorators.debug import sensitive_post_parameters
 
 from apps.errores import ReglaDeNegocio
+from apps.grupos.selectors import grupos_visibles_de
+from apps.publicaciones.selectors import publicadas
 
 from . import services
-from .forms import EntrarForm, PerfilForm, RegistroForm
+from .forms import AliasForm, EntrarForm, PerfilForm, RegistroForm
+from .models import Usuario
 
 
 SESION_RECORDADA = 60 * 60 * 24 * 14  # 14 días
@@ -33,21 +39,39 @@ class Salir(LogoutView):
     pass
 
 
+def _clave_registro(request):
+    return f"registro:{request.META.get('REMOTE_ADDR', '')}"
+
+
+def _demasiados_registros(request):
+    """Freno contra cuentas creadas en masa, ya que el registro es abierto."""
+    return cache.get(_clave_registro(request), 0) >= settings.REGISTROS_POR_HORA
+
+
+def _contar_registro(request):
+    clave = _clave_registro(request)
+    cache.add(clave, 0, 3600)
+    cache.incr(clave)
+
+
 @login_not_required
 @sensitive_post_parameters("password")
 def registro(request):
     if request.user.is_authenticated:
         return redirect("publicaciones:inicio")
-    form = RegistroForm(request.POST or None, initial={"codigo": request.GET.get("codigo", "")})
-    if request.method == "POST" and form.is_valid():
+    form = RegistroForm(request.POST or None)
+    if request.method == "POST" and _demasiados_registros(request):
+        form.add_error(None, "Se crearon muchas cuentas desde tu red. Inténtalo en una hora.")
+    elif request.method == "POST" and form.is_valid():
         datos = form.cleaned_data
         try:
-            usuario = services.registrar_con_invitacion(**datos)
+            usuario = services.registrar(**datos)
         except ReglaDeNegocio as error:
-            form.add_error("codigo", str(error))
+            form.add_error(None, str(error))
         except IntegrityError:
             form.add_error("email", "Ya hay una cuenta con ese correo.")
         else:
+            _contar_registro(request)
             login(request, usuario, backend="django.contrib.auth.backends.ModelBackend")
             messages.success(request, f"¡Bienvenido, {usuario.nombre}!")
             return redirect("publicaciones:inicio")
@@ -60,7 +84,37 @@ def perfil(request):
         form.save()
         messages.success(request, "Tu perfil se actualizó.")
         return redirect("usuarios:perfil")
-    return render(request, "usuarios/perfil.html", {"form": form})
+    return render(
+        request,
+        "usuarios/perfil.html",
+        {"form": form, "alias_form": AliasForm(initial={"alias": request.user.alias})},
+    )
+
+
+@require_POST
+def elegir_alias(request):
+    form = AliasForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, " ".join(form.errors["alias"]))
+    else:
+        try:
+            services.elegir_alias(usuario=request.user, alias=form.cleaned_data["alias"])
+        except ReglaDeNegocio as error:
+            messages.error(request, str(error))
+        else:
+            messages.success(request, "Nombre de usuario guardado.")
+    return redirect("usuarios:perfil")
+
+
+def publico(request, alias):
+    persona = get_object_or_404(Usuario, alias=alias, is_active=True)
+    # Los grupos privados solo se muestran a quien también pertenece a ellos.
+    grupos = grupos_visibles_de(persona, request.user)
+    return render(
+        request,
+        "usuarios/publico.html",
+        {"persona": persona, "publicaciones": publicadas().filter(autor=persona)[:20], "grupos": grupos},
+    )
 
 
 class CambiarPassword(PasswordChangeView):

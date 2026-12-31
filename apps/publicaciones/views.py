@@ -1,10 +1,12 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views import View
 from django.views.decorators.http import require_POST
 
 from apps.errores import ReglaDeNegocio
+from apps.grupos import selectors as grupos
 from apps.permisos import SoloAutor
 
 from . import selectors, services
@@ -13,8 +15,24 @@ from .models import Estado
 
 
 def inicio(request):
+    usuario = request.user
     pagina = Paginator(selectors.publicadas(), 10).get_page(request.GET.get("pagina"))
-    return render(request, "publicaciones/inicio.html", {"pagina": pagina})
+    hora = timezone.localtime().hour
+    mios = grupos.de_usuario(usuario)
+    semana = timezone.now() - timezone.timedelta(days=7)
+    return render(
+        request,
+        "publicaciones/inicio.html",
+        {
+            "pagina": pagina,
+            "saludo": "Buenos días" if 5 <= hora < 12 else "Buenas tardes" if 12 <= hora < 19 else "Buenas noches",
+            "nuevas_semana": selectors.publicadas().filter(publicada_en__gte=semana).count(),
+            "mis_grupos": mios[:5],
+            "recomendados": grupos.recomendados(usuario)[:3],
+            "nuevos_grupos": grupos.activos().order_by("-creado_en")[:3],
+            "conversaciones": grupos.discusiones_de_mis_grupos(usuario)[:5],
+        },
+    )
 
 
 def detalle(request, pk):

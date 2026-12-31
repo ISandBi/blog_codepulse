@@ -3,6 +3,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.errores import ReglaDeNegocio
+from apps.menciones.services import registrar
 
 from .models import Estado, Publicacion, Revision
 
@@ -54,6 +55,7 @@ def guardar(*, usuario, titulo, contenido, enviar, publicacion=None):
         revision.estado = Estado.PENDIENTE if enviar else Estado.BORRADOR
         revision.save()
         publicacion.save()  # actualiza modificada_en
+    registrar(emisor=usuario, texto=contenido, revision=revision)
     return publicacion
 
 

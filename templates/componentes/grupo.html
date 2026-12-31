@@ -1,0 +1,8 @@
+<article class="tarjeta grupo grupo--{{ g.color }}">
+  <span class="emblema" aria-hidden="true">{{ g.inicial }}</span>
+  <div class="grupo-datos">
+    <h3><a class="estirado" href="{% url 'grupos:detalle' g.slug %}">{{ g.nombre }}</a></h3>
+    <p class="extracto">{{ g.descripcion|truncatechars:110 }}</p>
+    <p class="meta">{{ g.integrantes }} integrante{{ g.integrantes|pluralize }} · {% if g.es_privado %}Privado{% else %}Público{% endif %}{% if g.recientes %} · <span class="actividad">{{ g.recientes }} conversaci{{ g.recientes|pluralize:"ón,ones" }} esta semana</span>{% endif %}</p>
+  </div>
+</article>

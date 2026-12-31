@@ -4,12 +4,23 @@ Plataforma privada de publicaciones para una comunidad de software. Django con p
 
 ## Qué hace
 
-- Registro con **código de invitación** (un solo uso, vence en 7 días).
-- Tres roles: **lector**, **autor** y **administrador**.
-- El lector solicita ser autor; un admin aprueba o rechaza.
-- Los textos de autores pasan por revisión. Al editar uno publicado, la versión aprobada sigue visible.
-- Panel con pendientes, publicaciones (borrado recuperable), usuarios e invitaciones.
-- Móvil primero, modo claro y oscuro, degradados y animaciones que respetan "reducir movimiento".
+- **Registro abierto y gratuito**; el contenido solo se ve con sesión iniciada.
+- Roles de plataforma: **lector**, **autor** y **administrador**.
+- Publicaciones de autores con revisión; la versión aprobada sigue visible mientras se revisa una edición.
+- **Grupos** públicos y privados, con propietario, moderadores, discusiones y respuestas.
+- **Menciones** `@persona` y `@grupo` con autocompletado.
+- **Buscador** de publicaciones, personas y grupos, sin importar acentos.
+- **Perfiles verificados** por un administrador, con historial de decisiones.
+- Móvil primero, modo claro y oscuro, animaciones que respetan "reducir movimiento".
+
+## Actualizar una instalación anterior
+
+```bash
+git pull
+python manage.py migrate
+```
+
+Haz antes una copia de `db.sqlite3`. Las cuentas existentes reciben un nombre de usuario automático, que pueden cambiar una vez desde su perfil. Las invitaciones se eliminan.
 
 ## Instalación
 
@@ -27,7 +38,7 @@ python manage.py createsuperuser   # repite para el segundo admin
 python manage.py runserver
 ```
 
-Abre http://127.0.0.1:8000, entra como admin y crea invitaciones en **Panel → Invitaciones**.
+Abre http://127.0.0.1:8000. Cualquiera puede crear su cuenta desde la pantalla de entrada.
 
 ## Variables de entorno
 
@@ -39,6 +50,7 @@ Abre http://127.0.0.1:8000, entra como admin y crea invitaciones en **Panel → 
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Por ejemplo `https://tudominio.com` |
 | `DJANGO_DETRAS_DE_PROXY` | `1` si un proxy pone el HTTPS |
 | `DJANGO_SSL_REDIRECT` | `0` para no redirigir a HTTPS |
+| `REGISTROS_POR_HORA` | Cuentas nuevas por hora desde una IP (20 por defecto) |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | PostgreSQL. Sin `DB_NAME` se usa SQLite |
 
 Para generar la clave:
@@ -78,9 +90,11 @@ Después de cualquier cambio, ejecuta las pruebas.
 
 - No hay recuperación de contraseña por correo. Un superusuario la restablece en `/django-admin/` o con `python manage.py changepassword correo@dominio.com`.
 - Promover a admin desde el panel no da acceso a `/django-admin/`.
-- Sin comentarios, me gusta, etiquetas ni imágenes.
+- El correo no se verifica al registrarse, así que el registro abierto puede atraer cuentas falsas. El freno por IP es básico y, detrás de un proxy, todos comparten la misma IP.
+- Sin me gusta, etiquetas, imágenes, mensajería privada ni notificaciones.
 
 ## Documentación
 
 - [Análisis y arquitectura](docs/01-analisis-arquitectura.md)
 - [Sistema de diseño](docs/02-sistema-diseno.md)
+- [Ampliación social](docs/03-ampliacion-social.md)

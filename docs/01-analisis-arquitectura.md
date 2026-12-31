@@ -1,5 +1,7 @@
 # Etapa 1: análisis y arquitectura
 
+> Documento de la primera versión. Después se quitaron las invitaciones (el registro es abierto) y se agregó lo descrito en [03-ampliacion-social.md](03-ampliacion-social.md).
+
 ## 1. Inconsistencias y huecos detectados
 
 | # | Problema | Propuesta | Por qué |

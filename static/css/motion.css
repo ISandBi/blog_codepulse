@@ -24,13 +24,14 @@
 @keyframes recorrer { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
 
 /* ---------- Aparición de contenido ---------- */
-.fila, .revision, .gestion, .vacio, .resultado, .articulo > h1, .acceso { animation: aparecer var(--entrada) var(--curva-salida) backwards; }
-:is(.fila, .revision, .gestion):nth-of-type(2) { animation-delay: 60ms; }
-:is(.fila, .revision, .gestion):nth-of-type(3) { animation-delay: 120ms; }
-:is(.fila, .revision, .gestion):nth-of-type(n+4) { animation-delay: 180ms; }
+.tarjeta, .revision, .gestion, .vacio, .resultado, .articulo > h1, .acceso { animation: aparecer var(--entrada) var(--curva-salida) backwards; }
+:is(.tarjeta, .revision, .gestion):nth-of-type(2) { animation-delay: 60ms; }
+:is(.tarjeta, .revision, .gestion):nth-of-type(3) { animation-delay: 120ms; }
+:is(.tarjeta, .revision, .gestion):nth-of-type(n+4) { animation-delay: 180ms; }
 .mensaje { animation: avisar var(--entrada) var(--curva-salida) backwards; }
 
 /* ---------- Estados en curso ---------- */
+.sugerencias:not([hidden]) { animation: avisar var(--medio) var(--curva-salida); }
 .estado--pendiente::before { display: inline-block; margin-right: .3em; content: "◷"; animation: respirar 2.4s ease-in-out infinite; }
 .cargando { pointer-events: none; }
 .cargando::before { content: ""; width: 1em; height: 1em; margin-right: .5em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: girar 700ms linear infinite; }

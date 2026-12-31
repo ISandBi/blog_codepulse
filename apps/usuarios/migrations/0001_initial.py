@@ -118,7 +118,6 @@ class Migration(migrations.Migration):
                 (
                     "codigo",
                     models.CharField(
-                        default=apps.usuarios.models.generar_codigo,
                         max_length=20,
                         unique=True,
                     ),
@@ -128,7 +127,7 @@ class Migration(migrations.Migration):
                 (
                     "expira_en",
                     models.DateTimeField(
-                        default=apps.usuarios.models.fecha_de_expiracion
+                        null=True
                     ),
                 ),
                 (

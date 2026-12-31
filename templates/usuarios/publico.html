@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}{{ persona.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera-perfil">
+  <span class="avatar avatar--grande" aria-hidden="true">{{ persona.inicial }}</span>
+  <h1>{{ persona.nombre }} {% if persona.verificado %}{% include "componentes/insignia.html" %}{% endif %}</h1>
+  <p class="meta">@{{ persona.alias }} · {{ persona.get_rol_display }} · desde {{ persona.fecha_registro|date:"F Y" }}</p>
+  {% if persona == user %}<a class="boton boton--secundario" href="{% url 'usuarios:perfil' %}">Editar mi perfil</a>{% endif %}
+</header>
+{% if grupos %}<h2>Grupos</h2>{% for g in grupos %}{% include "componentes/grupo.html" %}{% endfor %}{% endif %}
+<h2>Publicaciones</h2>
+{% for p in publicaciones %}{% include "componentes/publicacion.html" %}{% empty %}<p class="nota">Todavía no hay publicaciones.</p>{% endfor %}
+{% endblock %}

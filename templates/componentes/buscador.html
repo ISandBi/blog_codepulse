@@ -1,0 +1,5 @@
+<form class="buscador" role="search" action="{% url 'explorar:inicio' %}" data-buscador="{% url 'explorar:sugerencias' %}">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+  <label class="solo-lectores" for="{{ id_buscador }}">Buscar publicaciones, personas y grupos</label>
+  <input id="{{ id_buscador }}" type="search" name="q" value="{{ consulta }}" placeholder="Buscar personas, grupos o temas" maxlength="80" autocomplete="off" {% if enfocar %}autofocus{% endif %}>
+</form>

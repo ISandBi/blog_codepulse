@@ -1,20 +1,17 @@
-from django.db import transaction
-from django.utils import timezone
+from django.db import IntegrityError, transaction
 
 from apps.errores import ReglaDeNegocio
 
-from .models import Invitacion, Rol, Usuario
+from .models import Identificador, Rol, Usuario, reservar_identificador
 
 
-@transaction.atomic
-def registrar_con_invitacion(*, codigo, email, nombre, password):
-    usuario = Usuario.objects.create_user(email=email, nombre=nombre, password=password)
-    # El UPDATE condicional garantiza que un código sirva una sola vez.
-    usadas = Invitacion.objects.filter(
-        codigo=codigo, usada_en__isnull=True, expira_en__gt=timezone.now()
-    ).update(usada_por=usuario, usada_en=timezone.now())
-    if not usadas:
-        raise ReglaDeNegocio("El código de invitación no es válido o ya expiró.")
+def registrar(*, email, nombre, password, alias=""):
+    """Registro abierto y gratuito. Toda cuenta nueva empieza como lector."""
+    try:
+        with transaction.atomic():
+            usuario = Usuario.objects.create_user(email=email, nombre=nombre, password=password, alias=alias)
+    except IntegrityError:
+        raise ReglaDeNegocio("Ese correo o nombre de usuario ya está en uso.") from None
     return usuario
 
 
@@ -50,3 +47,19 @@ def cambiar_estado_de_cuenta(*, usuario, activo, admin):
         _exigir_otro_admin(usuario)
     usuario.is_active = activo
     usuario.save(update_fields=["is_active"])
+
+
+@transaction.atomic
+def elegir_alias(*, usuario, alias):
+    """Solo para cuentas cuyo nombre de usuario se asignó automáticamente."""
+    if usuario.alias_fijado:
+        raise ReglaDeNegocio("Tu nombre de usuario ya no se puede cambiar.")
+    if alias != usuario.alias:
+        try:
+            reservar_identificador(alias)
+        except IntegrityError:
+            raise ReglaDeNegocio("Ese nombre ya está en uso.") from None
+        Identificador.objects.filter(nombre=usuario.alias).delete()
+        usuario.alias = alias
+    usuario.alias_fijado = True
+    usuario.save(update_fields=["alias", "alias_fijado"])

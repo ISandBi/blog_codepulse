@@ -1,20 +1,57 @@
 {% extends "base.html" %}
+{% load fechas %}
 {% block titulo %}Inicio{% endblock %}
+{% block clase_body %}ancha{% endblock %}
 {% block contenido %}
-<h1 class="solo-lectores">Publicaciones</h1>
-{% for p in pagina %}
-  <article class="fila">
-    <p class="meta"><span class="avatar" aria-hidden="true">{{ p.autor.inicial }}</span>
-      <strong>{{ p.autor.nombre }}</strong> <time datetime="{{ p.publicada_en|date:'c' }}">hace {{ p.publicada_en|timesince }}</time></p>
-    <h2><a href="{% url 'publicaciones:detalle' p.pk %}">{{ p.revision_publicada.titulo }}</a></h2>
-    <p class="extracto">{{ p.revision_publicada.contenido|truncatewords:28 }}</p>
-  </article>
-{% empty %}
-  <div class="vacio">{% include "componentes/pulso.html" %}
-    <h2>Todavía no hay publicaciones</h2>
-    {% if user.puede_publicar %}<p>La primera puede ser tuya.</p><a class="boton" href="{% url 'publicaciones:escribir' %}">Escribir</a>
-    {% else %}<p>Cuando alguien publique, aparecerá aquí.</p><a class="boton" href="{% url 'solicitudes:ser_autor' %}">Quiero publicar</a>{% endif %}
-  </div>
-{% endfor %}
-{% include "componentes/paginas.html" %}
+<header class="portada">
+  <h1>{{ saludo }}, <span class="degradado">{{ user.nombre }}</span></h1>
+  <p>{% if nuevas_semana %}{{ nuevas_semana }} publicaci{{ nuevas_semana|pluralize:"ón,ones" }} esta semana.{% else %}Descubre personas, grupos y conversaciones de tu comunidad.{% endif %}</p>
+  {% include "componentes/buscador.html" with id_buscador="buscar-inicio" %}
+  <nav class="atajos" aria-label="Accesos rápidos">
+    <a href="{% url 'explorar:inicio' %}">Explorar</a>
+    <a href="{% url 'grupos:lista' %}">Grupos</a>
+    {% if user.puede_publicar %}<a href="{% url 'publicaciones:escribir' %}">Escribir</a><a href="{% url 'publicaciones:mis_textos' %}">Mis textos</a>
+    {% else %}<a href="{% url 'solicitudes:ser_autor' %}">Quiero publicar</a>{% endif %}
+    <a href="{% url 'usuarios:publico' user.alias %}">Mi perfil</a>
+  </nav>
+</header>
+<div class="columnas">
+  <section aria-labelledby="t-feed">
+    <h2 id="t-feed">Publicaciones recientes</h2>
+    {% for p in pagina %}
+      {% include "componentes/publicacion.html" %}
+    {% empty %}
+      <div class="vacio tarjeta">{% include "componentes/pulso.html" %}
+        <h3>Aquí empieza todo</h3>
+        <p>En este espacio aparecerán las publicaciones. Mientras tanto, únete a un grupo y preséntate.</p>
+        <div class="acciones acciones--centro"><a class="boton" href="{% url 'grupos:lista' %}">Explorar grupos</a>
+          {% if user.puede_publicar %}<a class="boton boton--secundario" href="{% url 'publicaciones:escribir' %}">Escribir la primera</a>{% else %}<a class="boton boton--secundario" href="{% url 'solicitudes:ser_autor' %}">Quiero publicar</a>{% endif %}</div>
+      </div>
+    {% endfor %}
+    {% include "componentes/paginas.html" %}
+  </section>
+  <aside>
+    <section aria-labelledby="t-rec">
+      <h2 id="t-rec">Grupos para descubrir</h2>
+      {% for g in recomendados %}{% include "componentes/grupo.html" %}
+      {% empty %}<p class="nota">No hay grupos nuevos para ti. <a href="{% url 'grupos:lista' %}">Ver tus grupos</a></p>{% endfor %}
+    </section>
+    <section aria-labelledby="t-mios">
+      <h2 id="t-mios">Tus grupos</h2>
+      {% if mis_grupos %}<ul class="lista-enlaces">{% for g in mis_grupos %}<li><a href="{% url 'grupos:detalle' g.slug %}">{{ g.nombre }}</a></li>{% endfor %}</ul>
+      {% else %}<p class="nota">Aún no perteneces a ningún grupo. <a href="{% url 'grupos:lista' %}">Encuentra uno</a></p>{% endif %}
+    </section>
+    <section aria-labelledby="t-conv">
+      <h2 id="t-conv">Conversaciones en tus grupos</h2>
+      {% if conversaciones %}<ul class="lista-enlaces">{% for d in conversaciones %}<li><a href="{% url 'grupos:discusion' d.pk %}">{{ d.titulo }}<small>{{ d.grupo.nombre }} · {{ d.modificada_en|hace }}</small></a></li>{% endfor %}</ul>
+      {% else %}<p class="nota">Cuando alguien converse en tus grupos, lo verás aquí.</p>{% endif %}
+    </section>
+    {% if nuevos_grupos %}
+    <section aria-labelledby="t-nuevos">
+      <h2 id="t-nuevos">Grupos nuevos</h2>
+      <ul class="lista-enlaces">{% for g in nuevos_grupos %}<li><a href="{% url 'grupos:detalle' g.slug %}">{{ g.nombre }}<small>Creado {{ g.creado_en|hace }}</small></a></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+  </aside>
+</div>
 {% endblock %}

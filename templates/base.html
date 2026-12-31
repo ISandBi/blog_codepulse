@@ -20,6 +20,7 @@
       <svg viewBox="0 0 32 20" aria-hidden="true"><path d="M1 11h7l3-8 6 15 4-10 2 3h8"/></svg>
       CodePulse
     </a>
+    {% if user.is_authenticated %}<div class="barra-buscador">{% include "componentes/buscador.html" with id_buscador="buscar-barra" consulta="" enfocar=False %}</div>{% endif %}
     <button class="boton-tema" type="button" data-cambiar-tema aria-label="Cambiar entre modo claro y oscuro">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="relleno" d="M12 4a8 8 0 0 1 0 16z"/></svg>
     </button>

@@ -1,0 +1,20 @@
+{% extends "panel/base.html" %}
+{% block titulo %}Verificaciones{% endblock %}
+{% block panel %}
+{% for s in solicitudes %}
+  <article class="revision">
+    {% include "componentes/autor.html" with persona=s.usuario fecha=s.creada_en %}
+    <h2>Motivo</h2><p>{{ s.motivo|linebreaksbr }}</p>
+    <h2>En la comunidad</h2><p>{{ s.descripcion|linebreaksbr }}</p>
+    {% if s.adicional %}<h2>Adicional</h2><p>{{ s.adicional|linebreaksbr }}</p>{% endif %}
+    <form method="post" action="{% url 'panel:resolver_verificacion' s.pk %}">{% csrf_token %}
+      <div class="campo"><label for="c{{ s.pk }}">Comentario (opcional)</label><textarea id="c{{ s.pk }}" name="comentario" rows="2" maxlength="500"></textarea></div>
+      <div class="acciones"><button class="boton boton--peligro" name="decision" value="rechazar">Rechazar</button><button class="boton" name="decision" value="aprobar">Verificar perfil</button></div></form>
+  </article>
+{% empty %}<div class="vacio">{% include "componentes/pulso.html" %}<h2>No hay solicitudes pendientes</h2><a class="boton" href="{% url 'explorar:inicio' %}">Explorar la comunidad</a></div>{% endfor %}
+{% if verificados %}<h2>Perfiles verificados</h2>
+  {% for persona in verificados %}<article class="gestion">{% include "componentes/autor.html" with fecha=None %}
+    <form method="post" action="{% url 'panel:revocar' persona.pk %}" data-confirmar="¿Retirar la verificación a {{ persona.nombre }}?">{% csrf_token %}<button class="boton boton--peligro">Retirar insignia</button></form></article>{% endfor %}{% endif %}
+{% if historial %}<h2>Historial</h2>
+  <ul class="lista-enlaces">{% for s in historial %}<li><p><span class="estado estado--{{ s.estado }}">{{ s.get_estado_display }}</span> {{ s.usuario.nombre }} · {{ s.resuelta_en|date:"j M Y" }} · por {{ s.revisada_por.nombre }}{% if s.comentario %}<br><small>{{ s.comentario }}</small>{% endif %}</p></li>{% endfor %}</ul>{% endif %}
+{% endblock %}

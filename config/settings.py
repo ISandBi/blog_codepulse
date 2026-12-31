@@ -35,6 +35,10 @@ INSTALLED_APPS = [
     "apps.publicaciones",
     "apps.solicitudes",
     "apps.panel",
+    "apps.grupos",
+    "apps.menciones",
+    "apps.verificacion",
+    "apps.explorar",
 ]
 
 MIDDLEWARE = [
@@ -104,6 +108,9 @@ AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
 AXES_USERNAME_FORM_FIELD = "username"
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_TEMPLATE = "usuarios/bloqueado.html"
+
+# Máximo de cuentas nuevas por hora desde una misma dirección IP.
+REGISTROS_POR_HORA = int(os.environ.get("REGISTROS_POR_HORA") or 20)
 
 LOGIN_URL = "usuarios:entrar"
 LOGIN_REDIRECT_URL = "publicaciones:inicio"

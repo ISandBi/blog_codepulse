@@ -3,7 +3,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
-from .models import Invitacion, Usuario
+from .models import Identificador, Usuario, validar_identificador
 
 
 class EntrarForm(AuthenticationForm):
@@ -21,8 +21,12 @@ class EntrarForm(AuthenticationForm):
 
 
 class RegistroForm(forms.Form):
-    codigo = forms.CharField(label="Código de invitación", max_length=20, help_text="Te lo comparte un administrador.")
     nombre = forms.CharField(max_length=60, widget=forms.TextInput(attrs={"autocomplete": "name"}))
+    alias = forms.CharField(
+        label="Nombre de usuario", max_length=30, validators=[validar_identificador],
+        widget=forms.TextInput(attrs={"autocomplete": "username", "autocapitalize": "none"}),
+        help_text="Así te mencionarán: @tu-nombre. No se puede cambiar después.",
+    )
     email = forms.EmailField(label="Correo", widget=forms.EmailInput(attrs={"autocomplete": "email"}))
     password = forms.CharField(
         label="Contraseña",
@@ -30,12 +34,11 @@ class RegistroForm(forms.Form):
         help_text="Mínimo 8 caracteres, que no sean solo números.",
     )
 
-    def clean_codigo(self):
-        codigo = self.cleaned_data["codigo"].strip()
-        invitacion = Invitacion.objects.filter(codigo=codigo).first()
-        if not invitacion or not invitacion.vigente:
-            raise ValidationError("El código no es válido o ya expiró. Pide uno nuevo.")
-        return codigo
+    def clean_alias(self):
+        alias = self.cleaned_data["alias"]
+        if Identificador.objects.filter(nombre=alias).exists():
+            raise ValidationError("Ese nombre ya está en uso. Prueba con otro.")
+        return alias
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -57,3 +60,7 @@ class PerfilForm(forms.ModelForm):
     class Meta:
         model = Usuario
         fields = ["nombre"]
+
+
+class AliasForm(forms.Form):
+    alias = forms.CharField(label="Nombre de usuario", max_length=30, validators=[validar_identificador])

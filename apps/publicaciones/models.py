@@ -3,6 +3,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.texto import normalizar
+
 
 class Estado(models.TextChoices):
     BORRADOR = "borrador", "Borrador"
@@ -52,6 +54,7 @@ class Revision(models.Model):
     creada_en = models.DateTimeField(auto_now_add=True)
     modificada_en = models.DateTimeField(default=timezone.now)
     resuelta_en = models.DateTimeField(null=True, blank=True)
+    busqueda = models.TextField(editable=False, blank=True)
 
     class Meta:
         ordering = ["-pk"]
@@ -62,6 +65,10 @@ class Revision(models.Model):
                 name="una_revision_abierta_por_publicacion",
             )
         ]
+
+    def save(self, *args, **kwargs):
+        self.busqueda = normalizar(self.titulo, self.contenido)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.titulo

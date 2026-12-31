@@ -6,7 +6,7 @@
   <a href="{% url 'usuarios:entrar' %}">← Volver a iniciar sesión</a>
   {% include "componentes/pulso.html" %}
   <h1 class="degradado">Súmate a CodePulse</h1>
-  <p class="entradilla">Usa el código que te compartió un administrador.</p>
+  <p class="entradilla">Es gratis. Lee, únete a grupos y conversa con la comunidad.</p>
   <form method="post" novalidate data-validar>
     {% csrf_token %}{% include "componentes/campos.html" %}
     <button class="boton boton--ancho">Crear cuenta</button>

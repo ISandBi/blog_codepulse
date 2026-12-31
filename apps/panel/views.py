@@ -11,7 +11,9 @@ from apps.publicaciones.models import Publicacion, Revision
 from apps.solicitudes import services as solicitudes
 from apps.solicitudes.models import SolicitudAutor
 from apps.usuarios import services as usuarios
-from apps.usuarios.models import Invitacion, Rol, Usuario
+from apps.usuarios.models import Rol, Usuario
+from apps.verificacion import services as verificacion
+from apps.verificacion.models import SolicitudVerificacion
 
 
 class Accion(SoloAdmin, View):
@@ -123,12 +125,36 @@ class CambiarCuenta(Accion):
         )
 
 
-class Invitaciones(SoloAdmin, View):
+class Verificaciones(SoloAdmin, View):
     def get(self, request):
-        lista = Invitacion.objects.select_related("creada_por", "usada_por")[:30]
-        return render(request, "panel/invitaciones.html", {"invitaciones": lista})
+        todas = SolicitudVerificacion.objects.select_related("usuario", "revisada_por")
+        return render(
+            request,
+            "panel/verificaciones.html",
+            {
+                "solicitudes": todas.filter(estado="pendiente").order_by("creada_en"),
+                "historial": todas.exclude(estado="pendiente").order_by("-resuelta_en")[:30],
+                "verificados": Usuario.objects.filter(verificado=True),
+            },
+        )
 
-    def post(self, request):
-        Invitacion.objects.create(creada_por=request.user)
-        messages.success(request, "Invitación creada. Vale 7 días y un solo registro.")
-        return redirect("panel:invitaciones")
+
+class ResolverVerificacion(Accion):
+    destino = "panel:verificaciones"
+    exito = "Solicitud resuelta."
+
+    def ejecutar(self, pk):
+        verificacion.resolver(
+            solicitud=get_object_or_404(SolicitudVerificacion, pk=pk),
+            admin=self.request.user,
+            aprobar=self._decision(),
+            comentario=self.request.POST.get("comentario", "").strip()[:500],
+        )
+
+
+class RevocarVerificacion(Accion):
+    destino = "panel:verificaciones"
+    exito = "Verificación retirada."
+
+    def ejecutar(self, pk):
+        verificacion.revocar(usuario=get_object_or_404(Usuario, pk=pk), admin=self.request.user)

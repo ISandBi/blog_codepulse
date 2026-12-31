@@ -1,15 +1,16 @@
 {% extends "base.html" %}
+{% load fechas %}
 {% block titulo %}Mis textos{% endblock %}
 {% block contenido %}
 <h1>Mis textos</h1>
 {% for p in publicaciones %}
   {% with r=p.ultima_revision %}
-  <article class="fila">
+  <article class="tarjeta">
     <p><span class="estado estado--{{ r.estado }}">{{ r.get_estado_display }}</span>
       {% if p.revision_publicada and r.estado != "publicada" %}<span class="estado estado--publicada">Hay una versión visible</span>{% endif %}</p>
     <h2><a href="{% url 'publicaciones:editar' p.pk %}">{{ r.titulo }}</a></h2>
     {% if r.estado == "rechazada" and r.comentario %}<p>Comentario: {{ r.comentario }}</p>{% endif %}
-    <p class="meta">Actualizado hace {{ p.modificada_en|timesince }}
+    <p class="meta">Actualizado {{ p.modificada_en|hace }}
       {% if p.revision_publicada %}· <a href="{% url 'publicaciones:detalle' p.pk %}">Ver publicada</a>{% endif %}</p>
   </article>
   {% endwith %}

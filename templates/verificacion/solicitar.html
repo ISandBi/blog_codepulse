@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Verificación{% endblock %}
+{% block contenido %}
+<h1>Verificación de perfil</h1>
+{% if user.verificado %}
+  <div class="vacio tarjeta">{% include "componentes/pulso.html" %}<h2>Tu perfil está verificado {% include "componentes/insignia.html" %}</h2><a class="boton" href="{% url 'usuarios:publico' user.alias %}">Ver mi perfil</a></div>
+{% elif solicitud %}
+  <section class="resultado tarjeta"><p><span class="estado estado--{{ solicitud.estado }}">{{ solicitud.get_estado_display }}</span> <span class="meta">{{ solicitud.creada_en|date:"j M Y" }}</span></p>
+    {% if solicitud.comentario %}<p>Comentario: {{ solicitud.comentario }}</p>{% endif %}</section>
+{% else %}<p><span class="estado">Sin verificar</span></p>{% endif %}
+{% if puede_enviar %}
+  <p>La insignia reconoce perfiles relevantes para la comunidad. No envíes documentos ni datos personales sensibles.</p>
+  <form method="post" class="panel-formulario" data-validar novalidate>{% csrf_token %}{% include "componentes/campos.html" %}<button class="boton">Enviar solicitud</button></form>
+{% endif %}
+{% endblock %}

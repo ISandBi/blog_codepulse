@@ -15,8 +15,8 @@ class UsuarioAdmin(UserAdmin):
     list_display = ["email", "nombre", "rol", "is_active"]
     search_fields = ["email", "nombre"]
     list_filter = ["rol", "is_active"]
-    readonly_fields = ["rol", "is_active", "last_login", "fecha_registro"]
-    fieldsets = [(None, {"fields": ["email", "password", "nombre", "rol", "is_active", "last_login", "fecha_registro"]})]
+    readonly_fields = ["alias", "verificado", "rol", "is_active", "last_login", "fecha_registro"]
+    fieldsets = [(None, {"fields": ["email", "password", "nombre", "alias", "verificado", "rol", "is_active", "last_login", "fecha_registro"]})]
     def has_add_permission(self, request):
         return False  # Las cuentas nacen por invitación o con createsuperuser.
 

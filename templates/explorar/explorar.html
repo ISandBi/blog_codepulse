@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}Explorar{% endblock %}
+{% block contenido %}
+<h1>Explorar</h1>
+{% include "componentes/buscador.html" with id_buscador="buscar-explorar" enfocar=True %}
+<nav class="pestanas" aria-label="Filtrar resultados">
+  <a href="?q={{ consulta|urlencode }}" {% if not tipo %}aria-current="page"{% endif %}>Todo</a>
+  {% for clave, texto in tipos.items %}<a href="?q={{ consulta|urlencode }}&amp;tipo={{ clave }}" {% if tipo == clave %}aria-current="page"{% endif %}>{{ texto }}</a>{% endfor %}
+</nav>
+{% if corta %}
+  <p class="nota">Escribe al menos 2 caracteres.</p>
+{% elif consulta %}
+  <p class="meta" role="status">{{ total }} resultado{{ total|pluralize }} para “{{ consulta }}”</p>
+  {% if resultados.personas %}<h2>Personas</h2>
+    {% for persona in resultados.personas %}<article class="tarjeta compacta">{% include "componentes/autor.html" with fecha=None %}</article>{% endfor %}{% endif %}
+  {% if resultados.grupos %}<h2>Grupos</h2>{% for g in resultados.grupos %}{% include "componentes/grupo.html" %}{% endfor %}{% endif %}
+  {% if resultados.publicaciones %}<h2>Publicaciones</h2>{% for p in resultados.publicaciones %}{% include "componentes/publicacion.html" %}{% endfor %}{% endif %}
+  {% if not total %}
+    <div class="vacio">{% include "componentes/pulso.html" %}<h2>Sin resultados</h2><p>Prueba con menos palabras o con un nombre de usuario.</p>
+      <a class="boton" href="{% url 'grupos:lista' %}">Ver todos los grupos</a></div>
+  {% endif %}
+{% else %}
+  <h2>Grupos sugeridos</h2>
+  {% for g in sugeridos %}{% include "componentes/grupo.html" %}{% empty %}
+    <div class="vacio">{% include "componentes/pulso.html" %}<p>Busca a alguien por su nombre de usuario o escribe un tema.</p><a class="boton" href="{% url 'grupos:lista' %}">Ir a grupos</a></div>
+  {% endfor %}
+{% endif %}
+{% endblock %}

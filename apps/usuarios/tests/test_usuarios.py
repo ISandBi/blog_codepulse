@@ -1,36 +1,37 @@
+from django.core.cache import cache
+from django.test import override_settings
 from django.urls import reverse
 
 from apps.errores import ReglaDeNegocio
 from apps.publicaciones import services as publicaciones
 from apps.usuarios import services
-from apps.usuarios.models import Invitacion, Rol, Usuario
+from apps.usuarios.models import Rol, Usuario
 
 from .base import PASSWORD, ConUsuarios
 
 
 class Registro(ConUsuarios):
-    def datos(self, codigo, email="Nuevo@X.mx"):
-        return {"codigo": codigo, "nombre": "Nuevo", "email": email, "password": PASSWORD}
+    def datos(self, **extra):
+        return {"nombre": "Nuevo", "alias": "nuevo", "email": "Nuevo@X.mx", "password": PASSWORD} | extra
 
-    def test_con_invitacion_crea_un_lector_aunque_envie_otro_rol(self):
-        inv = Invitacion.objects.create(creada_por=self.admin)
-        datos = self.datos(inv.codigo) | {"rol": "admin", "is_staff": "1"}
+    def test_registro_abierto_crea_un_lector_aunque_envie_otros_campos(self):
+        datos = self.datos(rol="admin", is_staff="1", verificado="1")
         self.assertRedirects(self.client.post(reverse("usuarios:registro"), datos), "/")
         nuevo = Usuario.objects.get(email="nuevo@x.mx")
-        self.assertEqual(nuevo.rol, Rol.LECTOR)
-        self.assertFalse(nuevo.is_staff)
+        self.assertEqual((nuevo.rol, nuevo.alias, nuevo.is_staff, nuevo.verificado), (Rol.LECTOR, "nuevo", False, False))
 
-    def test_el_codigo_sirve_una_sola_vez(self):
-        inv = Invitacion.objects.create(creada_por=self.admin)
-        services.registrar_con_invitacion(codigo=inv.codigo, email="a@x.mx", nombre="A", password=PASSWORD)
-        with self.assertRaises(ReglaDeNegocio):
-            services.registrar_con_invitacion(codigo=inv.codigo, email="b@x.mx", nombre="B", password=PASSWORD)
-        self.assertFalse(Usuario.objects.filter(email="b@x.mx").exists())
+    def test_alias_repetido(self):
+        respuesta = self.client.post(reverse("usuarios:registro"), self.datos(alias="eli"))
+        self.assertContains(respuesta, "ya está en uso")
 
-    def test_sin_codigo_valido_no_hay_cuenta(self):
-        respuesta = self.client.post(reverse("usuarios:registro"), self.datos("inventado"))
-        self.assertContains(respuesta, "no es válido")
-        self.assertFalse(Usuario.objects.filter(email="nuevo@x.mx").exists())
+    @override_settings(REGISTROS_POR_HORA=1)
+    def test_freno_de_registros(self):
+        cache.clear()
+        self.client.post(reverse("usuarios:registro"), self.datos())
+        self.client.logout()
+        respuesta = self.client.post(reverse("usuarios:registro"), self.datos(alias="otro", email="o@x.mx"))
+        self.assertContains(respuesta, "muchas cuentas")
+        self.assertFalse(Usuario.objects.filter(email="o@x.mx").exists())
 
 
 class Acceso(ConUsuarios):
@@ -79,10 +80,9 @@ class Gestion(ConUsuarios):
     def test_nadie_mas_que_un_admin_gestiona(self):
         for usuario in (self.lector, self.autor):
             self.client.force_login(usuario)
-            for url in ["panel:textos", "panel:permisos", "panel:usuarios", "panel:publicaciones", "panel:invitaciones"]:
+            for url in ["panel:textos", "panel:permisos", "panel:usuarios", "panel:publicaciones", "panel:verificaciones"]:
                 self.assertEqual(self.client.get(reverse(url)).status_code, 403, url)
             self.assertEqual(self.client.post(reverse("panel:rol", args=[usuario.pk]), {"rol": "admin"}).status_code, 403)
-            self.assertEqual(self.client.post(reverse("panel:invitaciones")).status_code, 403)
             usuario.refresh_from_db()
             self.assertNotEqual(usuario.rol, Rol.ADMIN)
 
@@ -93,9 +93,8 @@ class Gestion(ConUsuarios):
         self.assertEqual((self.lector.nombre, self.lector.rol), ("Eli B", Rol.LECTOR))
 
     def test_pantallas_del_panel_abren(self):
-        Invitacion.objects.create(creada_por=self.admin)
         self.client.force_login(self.admin)
-        for url in ["panel:textos", "panel:permisos", "panel:usuarios", "panel:publicaciones", "panel:invitaciones", "usuarios:password"]:
+        for url in ["panel:textos", "panel:permisos", "panel:usuarios", "panel:publicaciones", "panel:verificaciones", "usuarios:password"]:
             self.assertEqual(self.client.get(reverse(url)).status_code, 200, url)
 
 
@@ -109,3 +108,12 @@ class DjangoAdmin(ConUsuarios):
             ("admin:auth_user_password_change", [self.lector.pk]),
         ]:
             self.assertEqual(self.client.get(reverse(nombre, args=args)).status_code, 200, nombre)
+
+
+class Alias(ConUsuarios):
+    def test_se_asigna_solo_y_se_elige_una_vez(self):
+        u = Usuario.objects.create_user("z@x.mx", "Eli", PASSWORD)
+        self.assertEqual((u.alias, u.alias_fijado), ("eli-2", False))
+        services.elegir_alias(usuario=u, alias="elisa")
+        with self.assertRaises(ReglaDeNegocio):
+            services.elegir_alias(usuario=u, alias="otra")

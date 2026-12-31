@@ -7,7 +7,7 @@
   <a href="{% url 'panel:permisos' %}" {% if v == "permisos" %}aria-current="page"{% endif %}>Permisos {% if permisos_pendientes %}<b class="contador">{{ permisos_pendientes }}</b>{% endif %}</a>
   <a href="{% url 'panel:publicaciones' %}" {% if v == "publicaciones" %}aria-current="page"{% endif %}>Publicaciones</a>
   <a href="{% url 'panel:usuarios' %}" {% if v == "usuarios" %}aria-current="page"{% endif %}>Usuarios</a>
-  <a href="{% url 'panel:invitaciones' %}" {% if v == "invitaciones" %}aria-current="page"{% endif %}>Invitaciones</a>
+  <a href="{% url 'panel:verificaciones' %}" {% if v == "verificaciones" %}aria-current="page"{% endif %}>Verificaciones {% if verificaciones_pendientes %}<b class="contador">{{ verificaciones_pendientes }}</b>{% endif %}</a>
 </nav>
 {% endwith %}
 {% block panel %}{% endblock %}

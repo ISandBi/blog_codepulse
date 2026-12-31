@@ -9,7 +9,7 @@ class TextoForm(forms.ModelForm):
         fields = ["titulo", "contenido"]
         widgets = {
             "titulo": forms.TextInput(attrs={"placeholder": "Título"}),
-            "contenido": forms.Textarea(attrs={"rows": 14, "placeholder": "Escribe aquí. Deja una línea en blanco entre párrafos."}),
+            "contenido": forms.Textarea(attrs={"rows": 14, "data-menciones": True, "placeholder": "Escribe aquí. Deja una línea en blanco entre párrafos."}),
         }
 
     def validate_constraints(self):

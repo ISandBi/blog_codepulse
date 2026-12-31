@@ -1,14 +1,14 @@
 {% extends "base.html" %}
+{% load menciones %}
 {% block titulo %}{{ publicacion.revision_publicada.titulo }}{% endblock %}
 {% block contenido %}
 <article class="articulo">
   <a class="volver" href="{% url 'publicaciones:inicio' %}">← Volver</a>
   <h1>{{ publicacion.revision_publicada.titulo }}</h1>
-  <p class="meta"><span class="avatar" aria-hidden="true">{{ publicacion.autor.inicial }}</span>
-    <strong>{{ publicacion.autor.nombre }}</strong> {{ publicacion.publicada_en|date:"j M Y" }}
-    {% if publicacion.revision_publicada.resuelta_en|date:"Ymd" != publicacion.publicada_en|date:"Ymd" %}· editado {{ publicacion.revision_publicada.resuelta_en|date:"j M Y" }}{% endif %}</p>
+  {% include "componentes/autor.html" with persona=publicacion.autor fecha=None %}
+  <p class="meta">{{ publicacion.publicada_en|date:"j M Y" }}{% if publicacion.revision_publicada.resuelta_en|date:"Ymd" != publicacion.publicada_en|date:"Ymd" %} · editado {{ publicacion.revision_publicada.resuelta_en|date:"j M Y" }}{% endif %}</p>
   {% include "componentes/pulso.html" %}
-  <div class="lectura">{{ publicacion.revision_publicada.contenido|linebreaks }}</div>
+  <div class="lectura">{{ publicacion.revision_publicada.contenido|con_menciones:publicacion.revision_publicada.menciones|linebreaks }}</div>
   <div class="acciones">
     {% if publicacion.autor == user and user.puede_publicar %}<a class="boton boton--secundario" href="{% url 'publicaciones:editar' publicacion.pk %}">Editar</a>{% endif %}
     {% if user.es_admin %}

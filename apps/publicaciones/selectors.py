@@ -5,6 +5,7 @@ def publicadas():
     return (
         Publicacion.objects.filter(revision_publicada__isnull=False, eliminada_en__isnull=True)
         .select_related("autor", "revision_publicada")
+        .prefetch_related("revision_publicada__menciones__usuario", "revision_publicada__menciones__grupo")
         .order_by("-publicada_en")
     )
 
