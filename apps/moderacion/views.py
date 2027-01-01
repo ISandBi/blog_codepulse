@@ -1,5 +1,6 @@
+from django.conf import settings
 from django.contrib import messages
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -17,10 +18,14 @@ def ver_foto(request, pk):
     propia = foto.subida_por_id == request.user.pk
     if foto.estado == "rechazada" or (foto.estado == "pendiente" and not (propia or request.user.puede_moderar_plataforma)):
         raise Http404
-    try:
-        respuesta = FileResponse(foto.archivo.open("rb"), content_type="image/webp")
-    except FileNotFoundError:
-        raise Http404 from None
+    if settings.FOTOS_X_ACCEL:
+        respuesta = HttpResponse(content_type="image/webp")
+        respuesta["X-Accel-Redirect"] = settings.FOTOS_X_ACCEL + foto.archivo.name
+    else:
+        try:
+            respuesta = FileResponse(foto.archivo.open("rb"), content_type="image/webp")
+        except FileNotFoundError:
+            raise Http404 from None
     # Cada foto nueva tiene otra dirección: el navegador puede guardar las aprobadas.
     respuesta["Cache-Control"] = f"private, max-age={86400 if foto.estado == 'aprobada' else 0}"
     return respuesta

@@ -14,6 +14,9 @@ Plataforma privada de publicaciones para una comunidad de software. Django con p
 - **Fotos de perfil y de grupo** con revisión: nadie más las ve hasta que un administrador las aprueba.
 - **Filtro de groserías** y botón de **reportar** contenido, perfiles y grupos.
 - **Fecha de nacimiento** privada, con edad mínima de 13 años.
+- **Recuperación de contraseña** y confirmación de correo.
+- **Avisos** dentro del sitio y **moderadores** de plataforma para fotos y reportes.
+- Límites de envío, **aviso de privacidad** y eliminación de la propia cuenta.
 - Móvil primero, modo claro y oscuro, animaciones que respetan "reducir movimiento".
 
 ## Actualizar una instalación anterior
@@ -74,13 +77,7 @@ python manage.py test apps
 
 ## Publicarlo
 
-Falta elegir dónde alojarlo. Lo mínimo:
-
-1. `DJANGO_DEBUG=0`, clave secreta, dominios y HTTPS.
-2. `pip install gunicorn "psycopg[binary]"` si usas PostgreSQL.
-3. `python manage.py migrate && python manage.py collectstatic --noinput`
-4. `gunicorn config.wsgi`
-5. Revisa con `python manage.py check --deploy` y programa respaldos de la base de datos **y de la carpeta de fotos**, que debe estar en disco persistente. Limita también el tamaño de las peticiones en el servidor web (por ejemplo, 6 MB).
+Sigue la [guía de producción](docs/05-produccion.md).
 
 ## Cómo modificarlo
 
@@ -96,13 +93,13 @@ Después de cualquier cambio, ejecuta las pruebas.
 
 ## Límites de esta versión
 
-- No hay recuperación de contraseña por correo. Un superusuario la restablece en `/django-admin/` o con `python manage.py changepassword correo@dominio.com`.
-- Promover a admin desde el panel no da acceso a `/django-admin/`.
-- El correo no se verifica al registrarse, así que el registro abierto puede atraer cuentas falsas. El freno por IP es básico y, detrás de un proxy, todos comparten la misma IP.
 - Las imágenes explícitas no se detectan solas (requeriría IA): cada foto la revisa una persona.
-- El filtro de groserías solo conoce su lista; no revisa lo publicado antes de esta versión. Para lo demás están los reportes.
-- La fecha de nacimiento la declara la persona; no se comprueba.
-- Sin me gusta, etiquetas, imágenes dentro de textos, mensajería privada ni notificaciones.
+- El filtro de groserías solo conoce su lista. Para lo demás están los reportes.
+- La edad y el permiso de madre, padre o tutor los declara la persona; no se comprueban.
+- El aviso de privacidad es un borrador: pide que lo revise alguien que conozca la ley.
+- Sin correo configurado no se exige confirmarlo y los mensajes se imprimen en la consola.
+- Promover a admin desde el panel no da acceso a `/django-admin/`.
+- Sin me gusta, etiquetas, imágenes dentro de textos, mensajería privada ni avisos por correo.
 
 ## Documentación
 
@@ -110,3 +107,4 @@ Después de cualquier cambio, ejecuta las pruebas.
 - [Sistema de diseño](docs/02-sistema-diseno.md)
 - [Ampliación social](docs/03-ampliacion-social.md)
 - [Fotos, moderación y fecha de nacimiento](docs/04-moderacion.md)
+- [Publicar en un servidor](docs/05-produccion.md)

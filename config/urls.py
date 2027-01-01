@@ -1,10 +1,12 @@
 from django.contrib import admin
 from django.urls import include, path
 
+from apps.operacion.views import salud
 from apps.usuarios.views import privacidad
 
 urlpatterns = [
     path("", include("apps.publicaciones.urls")),
+    path("salud/", salud, name="salud"),
     path("privacidad/", privacidad, name="privacidad"),
     path("cuenta/", include("apps.usuarios.urls")),
     path("ser-autor/", include("apps.solicitudes.urls")),

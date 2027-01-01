@@ -1,6 +1,8 @@
 from datetime import date
 
 from django import forms
+from django.contrib.auth.forms import PasswordResetForm
+from django.template.loader import render_to_string
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -8,6 +10,7 @@ from django.core.exceptions import ValidationError
 from apps.moderacion.filtro import SinGroserias
 from apps.moderacion.forms import CampoFoto
 
+from .segundo_plano import enviar_correo
 from .models import Identificador, Usuario, validar_identificador
 
 
@@ -120,3 +123,9 @@ class EliminarCuentaForm(forms.Form):
         if not self.usuario.check_password(self.cleaned_data["password"]):
             raise ValidationError("La contraseña no es correcta.")
         return self.cleaned_data["password"]
+
+
+class RecuperarForm(PasswordResetForm):
+    def send_mail(self, subject_template_name, email_template_name, context, from_email, to_email, html_email_template_name=None):
+        asunto = "".join(render_to_string(subject_template_name, context).splitlines())
+        enviar_correo(asunto, render_to_string(email_template_name, context), [to_email])

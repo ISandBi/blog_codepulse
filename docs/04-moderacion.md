@@ -19,6 +19,10 @@
 
 Publicaciones, discusiones, respuestas, perfiles y grupos se pueden reportar, solo si la persona puede verlos. El administrador oculta el contenido (en perfiles y grupos, quita la foto) o descarta el reporte, desde **Panel › Reportes**.
 
+## Moderadores de plataforma
+
+Un administrador los nombra en **Panel › Usuarios**. Revisan fotos y reportes, pero no su propia foto ni reportes contra un administrador o contra ellos mismos.
+
 ## Fecha de nacimiento
 
 Obligatoria al registrarse (13 años como mínimo). No se muestra a nadie. Las cuentas anteriores la agregan una vez desde su perfil.

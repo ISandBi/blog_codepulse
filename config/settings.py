@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.explorar",
     "apps.moderacion",
     "apps.notificaciones",
+    "apps.operacion",
 ]
 
 MIDDLEWARE = [
@@ -85,6 +86,9 @@ if os.environ.get("DB_NAME"):
         "default": {
             "ENGINE": "django.db.backends.postgresql",
             **{k: os.environ.get(f"DB_{k}", "") for k in ("NAME", "USER", "PASSWORD", "HOST", "PORT")},
+            # Reutiliza las conexiones en lugar de abrir una por petición.
+            "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE") or 60),
+            "CONN_HEALTH_CHECKS": True,
         }
     }
 else:
@@ -129,6 +133,7 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "CodePulse <no-respond
 # Exigir correo confirmado para publicar. Se activa solo cuando hay servidor de correo.
 VERIFICAR_CORREO = os.environ.get("VERIFICAR_CORREO", "1" if EMAIL_HOST else "0") == "1"
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 2
+CORREO_EN_SEGUNDO_PLANO = not DEBUG
 
 # Datos que aparecen en el aviso de privacidad.
 RESPONSABLE_DATOS = os.environ.get("RESPONSABLE_DATOS", "[nombre del responsable]")
@@ -137,8 +142,12 @@ DIRECCION_RESPONSABLE = os.environ.get("DIRECCION_RESPONSABLE", "[domicilio del 
 
 DETRAS_DE_PROXY = os.environ.get("DJANGO_DETRAS_DE_PROXY") == "1"
 
-# En producción los contadores se comparten entre procesos a través de la base de datos.
-if not DEBUG:
+# Caché compartida entre procesos: Redis si existe; si no, la base de datos.
+REDIS_URL = os.environ.get("REDIS_URL", "")
+if REDIS_URL:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}}
+    SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+elif not DEBUG:
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache"}}
 
 LOGGING = {
@@ -160,6 +169,9 @@ USE_TZ = True
 # Fotos subidas. No se publican como archivos: las entrega una vista con permisos.
 MEDIA_ROOT = Path(os.environ.get("DJANGO_MEDIA_ROOT") or BASE_DIR / "media")
 
+# Con nginx, Django solo revisa el permiso y nginx entrega el archivo.
+FOTOS_X_ACCEL = os.environ.get("FOTOS_X_ACCEL", "")  # por ejemplo "/fotos-privadas/"
+
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
@@ -172,11 +184,24 @@ STORAGES = {
     },
 }
 
+# Almacenamiento externo (S3 o compatible), necesario si hay más de un servidor.
+if os.environ.get("S3_BUCKET"):
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": os.environ["S3_BUCKET"],
+            "endpoint_url": os.environ.get("S3_ENDPOINT_URL") or None,
+            "region_name": os.environ.get("S3_REGION") or None,
+            "default_acl": None,  # El depósito debe ser privado.
+        },
+    }
+
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SSL_REDIRECT", "1") == "1"
     SECURE_HSTS_SECONDS = 3600
+    SECURE_REDIRECT_EXEMPT = [r"^salud/$"]
     # Solo si un proxy de confianza termina HTTPS y envía esta cabecera.
     if DETRAS_DE_PROXY:
         SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

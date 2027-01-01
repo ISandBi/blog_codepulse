@@ -1,0 +1,16 @@
+# Copia a /etc/systemd/system/codepulse.service
+[Unit]
+Description=CodePulse
+After=network.target postgresql.service redis-server.service
+
+[Service]
+User=codepulse
+WorkingDirectory=/srv/codepulse
+EnvironmentFile=/etc/codepulse.env
+ExecStart=/srv/codepulse/.venv/bin/gunicorn -c deploy/gunicorn.conf.py config.wsgi
+Restart=always
+# nginx debe poder leer las fotos.
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

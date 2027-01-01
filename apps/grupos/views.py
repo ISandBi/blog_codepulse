@@ -43,7 +43,7 @@ def lista(request):
     return render(
         request,
         "grupos/lista.html",
-        {"mios": selectors.de_usuario(request.user), "otros": selectors.recomendados(request.user)},
+        {"mios": selectors.de_usuario(request.user), "otros": selectors.recomendados(request.user)[:30]},
     )
 
 

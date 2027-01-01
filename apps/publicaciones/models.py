@@ -27,6 +27,14 @@ class Publicacion(models.Model):
 
     class Meta:
         ordering = ["-modificada_en"]
+        indexes = [
+            # La portada pide siempre lo publicado más reciente.
+            models.Index(
+                fields=["-publicada_en"],
+                condition=Q(eliminada_en__isnull=True, revision_publicada__isnull=False),
+                name="publicadas_recientes",
+            )
+        ]
 
     def __str__(self):
         return f"Publicación {self.pk}"

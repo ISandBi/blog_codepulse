@@ -26,6 +26,7 @@ from apps.publicaciones.selectors import publicadas
 
 from . import correo, services
 from .forms import AliasForm, AliasLimpioForm, EliminarCuentaForm, EntrarForm, NacimientoForm, PerfilForm, RegistroForm
+from .forms import RecuperarForm
 from .models import Usuario
 
 
@@ -182,6 +183,7 @@ def reenviar_verificacion(request):
 
 
 class Recuperar(PasswordResetView):
+    form_class = RecuperarForm
     template_name = "usuarios/recuperar.html"
     email_template_name = "usuarios/correo_recuperar.txt"
     subject_template_name = "usuarios/correo_recuperar_asunto.txt"

@@ -1,20 +1,23 @@
-from django.db.models import Count, Q
+from django.db.models import Count, OuterRef, Q, Subquery
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
-from .models import Discusion, Grupo
+from .models import Discusion, Grupo, Membresia
+
+
+def _cuantos(consulta):
+    """Cuenta por grupo en una subconsulta: unir las dos tablas multiplicaría las filas."""
+    por_grupo = consulta.filter(grupo=OuterRef("pk")).order_by().values("grupo").annotate(n=Count("pk"))
+    return Coalesce(Subquery(por_grupo.values("n")), 0)
 
 
 def activos():
     """Grupos con sus cifras reales: integrantes y conversaciones de los últimos 7 días."""
     semana = timezone.now() - timezone.timedelta(days=7)
     return Grupo.objects.filter(activo=True).annotate(
-        integrantes=Count("membresias", distinct=True),
-        recientes=Count(
-            "discusiones",
-            filter=Q(discusiones__oculta=False, discusiones__modificada_en__gte=semana),
-            distinct=True,
-        ),
-    )
+        integrantes=_cuantos(Membresia.objects.all()),
+        recientes=_cuantos(Discusion.objects.filter(oculta=False, modificada_en__gte=semana)),
+    ).order_by("nombre")
 
 
 def de_usuario(usuario):
