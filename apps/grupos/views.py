@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.http import Http404
+from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -93,7 +94,7 @@ def detalle(request, slug):
             "administra": permissions.puede_administrar(request.user, grupo),
             "total": miembros.count(),
             "responsables": [m for m in miembros if m.modera],
-            "miembros": miembros if visible else [],
+            "miembros": miembros[:50] if visible else [],
             "ingresos": grupo.solicitudes.filter(estado="pendiente").select_related("usuario") if modera else [],
             "pendiente": grupo.solicitudes.filter(usuario=request.user, estado="pendiente").exists(),
             "pagina": Paginator(discusiones, 15).get_page(request.GET.get("pagina")),
@@ -108,20 +109,28 @@ def discusion(request, pk):
     actual = _discusion(request, pk)
     participa = permissions.puede_participar(request.user, actual.grupo)
     form = RespuestaForm(request.POST or None)
+    respuestas = (
+        actual.respuestas.filter(oculta=False)
+        .select_related("autor")
+        .prefetch_related("menciones__usuario", "menciones__grupo")
+    )
+    pagina = Paginator(respuestas, 30).get_page(request.GET.get("pagina"))
     if request.method == "POST" and form.is_valid():
         if _intentar(
             request,
             lambda: services.responder(usuario=request.user, discusion=actual, **form.cleaned_data),
             "Respuesta publicada.",
         ):
-            return redirect("grupos:discusion", pk=pk)
+            ultima = Paginator(actual.respuestas.filter(oculta=False), 30).num_pages
+            return redirect(f"{reverse('grupos:discusion', args=[pk])}?pagina={ultima}")
     return render(
         request,
         "grupos/discusion.html",
         {
             "discusion": actual,
             "grupo": actual.grupo,
-            "respuestas": actual.respuestas.filter(oculta=False).select_related("autor"),
+            "respuestas": pagina,
+            "pagina": pagina,
             "participa": participa,
             "modera": permissions.puede_moderar(request.user, actual.grupo),
             "form": form,

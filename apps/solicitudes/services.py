@@ -2,6 +2,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.errores import ReglaDeNegocio
+from apps.notificaciones.services import avisar
 from apps.usuarios.models import Rol, Usuario
 
 from .models import SolicitudAutor
@@ -34,6 +35,7 @@ def resolver(*, solicitud, admin, aprobar, comentario=""):
         raise ReglaDeNegocio("Esta solicitud ya se resolvió.")
     if aprobar:
         Usuario.objects.filter(pk=solicitud.usuario_id, rol=Rol.LECTOR).update(rol=Rol.AUTOR)
+    avisar([solicitud.usuario], "Ya puedes publicar." if aprobar else "Tu solicitud para ser autor no fue aprobada.", "solicitudes:ser_autor")
 
 
 def cerrar_pendientes_de(usuario, *, admin):

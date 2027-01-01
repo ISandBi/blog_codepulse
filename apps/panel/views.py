@@ -6,7 +6,7 @@ from django.views import View
 from apps.errores import ReglaDeNegocio
 from apps.moderacion import services as moderacion
 from apps.moderacion.models import Foto, Reporte
-from apps.permisos import SoloAdmin
+from apps.permisos import SoloAdmin, SoloModerador
 from apps.publicaciones import selectors
 from apps.publicaciones import services as publicaciones
 from apps.publicaciones.models import Publicacion, Revision
@@ -43,9 +43,14 @@ class Accion(SoloAdmin, View):
         return decision == "aprobar"
 
 
+def _paginado(request, nombre, consulta):
+    pagina = Paginator(consulta, 20).get_page(request.GET.get("pagina"))
+    return {nombre: pagina, "pagina": pagina}
+
+
 class Textos(SoloAdmin, View):
     def get(self, request):
-        return render(request, "panel/textos.html", {"revisiones": selectors.revisiones_pendientes()})
+        return render(request, "panel/textos.html", _paginado(request, "revisiones", selectors.revisiones_pendientes()))
 
 
 class ResolverTexto(Accion):
@@ -66,7 +71,7 @@ class ResolverTexto(Accion):
 class Permisos(SoloAdmin, View):
     def get(self, request):
         pendientes = SolicitudAutor.objects.filter(estado="pendiente").select_related("usuario").order_by("creada_en")
-        return render(request, "panel/permisos.html", {"solicitudes": pendientes})
+        return render(request, "panel/permisos.html", _paginado(request, "solicitudes", pendientes))
 
 
 class ResolverPermiso(Accion):
@@ -162,13 +167,14 @@ class RevocarVerificacion(Accion):
         verificacion.revocar(usuario=get_object_or_404(Usuario, pk=pk), admin=self.request.user)
 
 
-class Fotos(SoloAdmin, View):
+class Fotos(SoloModerador, View):
     def get(self, request):
         fotos = Foto.objects.filter(estado="pendiente").select_related("subida_por", "para_usuario", "para_grupo")
-        return render(request, "panel/fotos.html", {"fotos": fotos})
+        return render(request, "panel/fotos.html", _paginado(request, "fotos", fotos))
 
 
 class ResolverFoto(Accion):
+    test_func = SoloModerador.test_func
     destino = "panel:fotos"
     exito = "Foto revisada."
 
@@ -176,14 +182,16 @@ class ResolverFoto(Accion):
         moderacion.resolver_foto(foto=get_object_or_404(Foto, pk=pk), admin=self.request.user, aprobar=self._decision())
 
 
-class Reportes(SoloAdmin, View):
+class Reportes(SoloModerador, View):
     def get(self, request):
         pendientes = Reporte.objects.filter(estado="pendiente").select_related("autor")
-        items = [(r, moderacion.objeto_reportable(r.tipo, r.objeto_id, request.user)) for r in pendientes]
-        return render(request, "panel/reportes.html", {"items": items})
+        pagina = Paginator(pendientes, 20).get_page(request.GET.get("pagina"))
+        items = [(r, moderacion.objeto_reportado(r.tipo, r.objeto_id)) for r in pagina]
+        return render(request, "panel/reportes.html", {"items": items, "pagina": pagina})
 
 
 class ResolverReporte(Accion):
+    test_func = SoloModerador.test_func
     destino = "panel:reportes"
     exito = "Reporte resuelto."
 
@@ -193,4 +201,16 @@ class ResolverReporte(Accion):
             raise ReglaDeNegocio("Elige una acción.")
         moderacion.resolver_reporte(
             reporte=get_object_or_404(Reporte, pk=pk), admin=self.request.user, retirar=decision == "retirar"
+        )
+
+
+class CambiarModerador(Accion):
+    destino = "panel:usuarios"
+    exito = "Moderación actualizada."
+
+    def ejecutar(self, pk):
+        usuarios.cambiar_moderador(
+            usuario=get_object_or_404(Usuario, pk=pk, is_active=True),
+            admin=self.request.user,
+            es_moderador=self.request.POST.get("moderador") == "1",
         )

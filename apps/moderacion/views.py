@@ -15,13 +15,14 @@ def ver_foto(request, pk):
     """Las fotos no son archivos públicos: se entregan según quién las pide."""
     foto = get_object_or_404(Foto, pk=pk)
     propia = foto.subida_por_id == request.user.pk
-    if foto.estado == "rechazada" or (foto.estado == "pendiente" and not (propia or request.user.es_admin)):
+    if foto.estado == "rechazada" or (foto.estado == "pendiente" and not (propia or request.user.puede_moderar_plataforma)):
         raise Http404
     try:
         respuesta = FileResponse(foto.archivo.open("rb"), content_type="image/webp")
     except FileNotFoundError:
         raise Http404 from None
-    respuesta["Cache-Control"] = "private, max-age=300"
+    # Cada foto nueva tiene otra dirección: el navegador puede guardar las aprobadas.
+    respuesta["Cache-Control"] = f"private, max-age={86400 if foto.estado == 'aprobada' else 0}"
     return respuesta
 
 

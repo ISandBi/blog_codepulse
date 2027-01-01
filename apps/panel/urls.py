@@ -13,6 +13,7 @@ urlpatterns = [
     path("usuarios/", views.Usuarios.as_view(), name="usuarios"),
     path("usuarios/<int:pk>/rol/", views.CambiarRol.as_view(), name="rol"),
     path("usuarios/<int:pk>/cuenta/", views.CambiarCuenta.as_view(), name="cuenta"),
+    path("usuarios/<int:pk>/moderador/", views.CambiarModerador.as_view(), name="moderador"),
     path("fotos/", views.Fotos.as_view(), name="fotos"),
     path("fotos/<int:pk>/", views.ResolverFoto.as_view(), name="resolver_foto"),
     path("reportes/", views.Reportes.as_view(), name="reportes"),

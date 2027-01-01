@@ -2,6 +2,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.errores import ReglaDeNegocio
+from apps.notificaciones.services import avisar
 from apps.usuarios.models import Usuario
 
 from .models import SolicitudVerificacion
@@ -35,6 +36,7 @@ def resolver(*, solicitud, admin, aprobar, comentario=""):
         raise ReglaDeNegocio("Esta solicitud ya se resolvió.")
     if aprobar:
         Usuario.objects.filter(pk=solicitud.usuario_id).update(verificado=True)
+    avisar([solicitud.usuario], "Tu perfil fue verificado." if aprobar else "Tu solicitud de verificación no fue aprobada.", "verificacion:solicitar")
 
 
 @transaction.atomic

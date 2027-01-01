@@ -11,11 +11,14 @@ MAXIMO = 20
 
 
 def registrar(*, emisor, texto, **origen):
-    """Sustituye las menciones de un texto. Solo guarda las que existen."""
+    """Sustituye las menciones de un texto. Solo guarda las que existen.
+
+    Devuelve las personas mencionadas, para poder avisarles.
+    """
     Mencion.objects.filter(**origen).delete()
     nombres = list(dict.fromkeys(PATRON.findall(texto)))[:MAXIMO]
     if not nombres:
-        return
+        return []
     personas = {u.alias: u for u in Usuario.objects.filter(alias__in=nombres, is_active=True)}
     grupos = {g.slug: g for g in Grupo.objects.filter(slug__in=nombres, activo=True)}
     Mencion.objects.bulk_create(
@@ -23,3 +26,4 @@ def registrar(*, emisor, texto, **origen):
         for n in nombres
         if n in personas or n in grupos
     )
+    return list(personas.values())

@@ -69,3 +69,8 @@ details > summary.boton::-webkit-details-marker { display: none; }
 .texto-legal { line-height: 1.7; }
 .texto-legal h2 { margin-top: 1.5rem; font-size: var(--texto-l, 1.125rem); }
 .texto-legal ul { padding-left: 1.25rem; }
+.campana { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: auto; color: inherit; }
+.campana svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.campana .contador { position: absolute; top: 2px; right: 0; }
+.campana + .boton-tema { margin-left: .25rem; }
+.aviso-fila { display: flex; flex-direction: column; gap: .25rem; text-decoration: none; color: inherit; }

@@ -4,6 +4,7 @@ from django.utils import timezone
 from apps.errores import ReglaDeNegocio
 from apps.grupos import permissions
 from apps.grupos.models import Discusion, Grupo, Respuesta
+from apps.notificaciones.services import avisar
 from apps.publicaciones.selectors import publicadas
 from apps.usuarios.models import Usuario
 
@@ -45,11 +46,13 @@ def subir_foto(*, autor, imagen, usuario=None, grupo=None):
 
 @transaction.atomic
 def resolver_foto(*, foto, admin, aprobar):
-    if not admin.es_admin:
-        raise ReglaDeNegocio("Solo un administrador revisa fotos.")
+    if not admin.puede_moderar_plataforma:
+        raise ReglaDeNegocio("No puedes revisar fotos.")
     foto = Foto.objects.select_for_update().filter(pk=foto.pk, estado=Foto.Estado.PENDIENTE).first()
     if foto is None:
         raise ReglaDeNegocio("Esta foto ya se resolvió o fue reemplazada.")
+    if foto.subida_por_id == admin.pk and not admin.es_admin:
+        raise ReglaDeNegocio("Otra persona debe revisar tu foto.")
     if aprobar:
         _aplicar(foto, admin)
     else:
@@ -57,13 +60,15 @@ def resolver_foto(*, foto, admin, aprobar):
         archivo = foto.archivo.name
         foto.archivo.storage.delete(archivo)  # El archivo rechazado no se conserva.
         foto.save()
+    resultado = "aprobada" if aprobar else "rechazada"
+    avisar([foto.subida_por], f"Tu foto fue {resultado}.", "usuarios:perfil", actor=admin)
 
 
 @transaction.atomic
-def quitar_foto(*, destino, actor):
+def quitar_foto(*, destino, actor, moderando=False):
     """Vuelve al ícono predeterminado."""
     es_persona = isinstance(destino, Usuario)
-    permitido = actor.es_admin or (
+    permitido = moderando or actor.es_admin or (
         destino.pk == actor.pk if es_persona else permissions.puede_administrar(actor, destino)
     )
     if not permitido:
@@ -76,6 +81,24 @@ def quitar_foto(*, destino, actor):
 def borrar_fotos_de(usuario):
     for foto in Foto.objects.filter(para_usuario=usuario):
         _borrar(foto)
+
+
+def _autor_de(tipo, objeto):
+    if tipo == "persona":
+        return objeto
+    return objeto.creador if tipo == "grupo" else objeto.autor
+
+
+def objeto_reportado(tipo, objeto_id):
+    """Para quien revisa un reporte: ve solo lo reportado, aunque sea de un grupo privado."""
+    consultas = {
+        "publicacion": publicadas(),
+        "discusion": Discusion.objects.filter(oculta=False),
+        "respuesta": Respuesta.objects.filter(oculta=False, discusion__oculta=False),
+        "persona": Usuario.objects.filter(is_active=True),
+        "grupo": Grupo.objects.filter(activo=True),
+    }
+    return consultas[tipo].filter(pk=objeto_id).first()
 
 
 def objeto_reportable(tipo, objeto_id, usuario):
@@ -106,8 +129,13 @@ def reportar(*, autor, tipo, objeto_id, motivo, detalle=""):
 @transaction.atomic
 def resolver_reporte(*, reporte, admin, retirar):
     """retirar=True oculta el contenido (o quita la foto de un perfil o grupo)."""
-    if not admin.es_admin:
-        raise ReglaDeNegocio("Solo un administrador resuelve reportes.")
+    if not admin.puede_moderar_plataforma:
+        raise ReglaDeNegocio("No puedes resolver reportes.")
+    objeto = objeto_reportado(reporte.tipo, reporte.objeto_id)
+    if objeto is not None and not admin.es_admin:
+        autor = _autor_de(reporte.tipo, objeto)
+        if autor.es_admin or autor.pk == admin.pk:
+            raise ReglaDeNegocio("Este reporte lo debe resolver un administrador.")
     cambiados = Reporte.objects.filter(
         tipo=reporte.tipo, objeto_id=reporte.objeto_id, estado=Reporte.Estado.PENDIENTE
     ).update(
@@ -117,7 +145,6 @@ def resolver_reporte(*, reporte, admin, retirar):
     )
     if not cambiados:
         raise ReglaDeNegocio("Este reporte ya se resolvió.")
-    objeto = objeto_reportable(reporte.tipo, reporte.objeto_id, admin)
     if not retirar or objeto is None:
         return
     if reporte.tipo == "publicacion":
@@ -127,4 +154,4 @@ def resolver_reporte(*, reporte, admin, retirar):
         objeto.oculta = True
         objeto.save(update_fields=["oculta"])
     else:
-        quitar_foto(destino=objeto, actor=admin)
+        quitar_foto(destino=objeto, actor=admin, moderando=True)

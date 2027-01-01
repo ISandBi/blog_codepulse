@@ -5,20 +5,17 @@ from apps.verificacion.models import SolicitudVerificacion
 
 
 def pendientes(request):
-    """Contadores del panel; solo se calculan para administradores."""
+    """Contadores del panel, según lo que cada persona puede revisar."""
     usuario = getattr(request, "user", None)
-    if not (usuario and usuario.is_authenticated and usuario.es_admin):
+    if not (usuario and usuario.is_authenticated and usuario.puede_moderar_plataforma):
         return {}
-    textos = revisiones_pendientes().count()
-    permisos = SolicitudAutor.objects.filter(estado=SolicitudAutor.Estado.PENDIENTE).count()
-    verificaciones = SolicitudVerificacion.objects.filter(estado="pendiente").count()
-    fotos = Foto.objects.filter(estado="pendiente").count()
-    reportes = Reporte.objects.filter(estado="pendiente").count()
-    return {
-        "fotos_pendientes": fotos,
-        "reportes_pendientes": reportes,
-        "textos_pendientes": textos,
-        "permisos_pendientes": permisos,
-        "verificaciones_pendientes": verificaciones,
-        "total_pendientes": textos + permisos + verificaciones + fotos + reportes,
+    datos = {
+        "fotos_pendientes": Foto.objects.filter(estado="pendiente").count(),
+        "reportes_pendientes": Reporte.objects.filter(estado="pendiente").count(),
     }
+    if usuario.es_admin:
+        datos["textos_pendientes"] = revisiones_pendientes().count()
+        datos["permisos_pendientes"] = SolicitudAutor.objects.filter(estado=SolicitudAutor.Estado.PENDIENTE).count()
+        datos["verificaciones_pendientes"] = SolicitudVerificacion.objects.filter(estado="pendiente").count()
+    datos["total_pendientes"] = sum(datos.values())
+    return datos

@@ -3,6 +3,7 @@ from django.utils import timezone
 
 from apps.errores import ReglaDeNegocio
 from apps.menciones.services import registrar
+from apps.notificaciones.services import avisar
 from apps.usuarios.models import reservar_identificador
 
 from . import permissions
@@ -38,6 +39,8 @@ def unirse(*, usuario, grupo):
         with transaction.atomic():
             if grupo.es_privado:
                 SolicitudIngreso.objects.create(usuario=usuario, grupo=grupo)
+                encargados = [m.usuario for m in grupo.membresias.filter(rol__in=[Rol.PROPIETARIO, Rol.MODERADOR]).select_related("usuario")]
+                avisar(encargados, f"{usuario.nombre} quiere unirse a {grupo.nombre}.", "grupos:detalle", grupo.slug)
                 return False
             Membresia.objects.create(usuario=usuario, grupo=grupo)
             return True
@@ -61,6 +64,8 @@ def resolver_ingreso(*, solicitud, revisor, aprobar):
     _exigir(cambiadas, "Esta solicitud ya se resolvió.")
     if aprobar:
         Membresia.objects.get_or_create(usuario=solicitud.usuario, grupo=solicitud.grupo)
+    resultado = "aceptada" if aprobar else "rechazada"
+    avisar([solicitud.usuario], f"Tu solicitud para {solicitud.grupo.nombre} fue {resultado}.", "grupos:detalle", solicitud.grupo.slug)
 
 
 def cambiar_rol(*, miembro, rol, actor):
@@ -88,7 +93,11 @@ def cambiar_archivado(*, grupo, actor, activo):
 def abrir_discusion(*, usuario, grupo, titulo, contenido):
     _exigir(permissions.puede_participar(usuario, grupo), "Únete al grupo para participar.")
     discusion = Discusion.objects.create(grupo=grupo, autor=usuario, titulo=titulo, contenido=contenido)
-    registrar(emisor=usuario, texto=contenido, discusion=discusion)
+    mencionados = registrar(emisor=usuario, texto=contenido, discusion=discusion)
+    avisar(
+        [p for p in mencionados if permissions.puede_ver_contenido(p, grupo)],
+        f"{usuario.nombre} te mencionó en «{titulo}».", "grupos:discusion", discusion.pk, actor=usuario,
+    )
     return discusion
 
 
@@ -96,7 +105,14 @@ def abrir_discusion(*, usuario, grupo, titulo, contenido):
 def responder(*, usuario, discusion, contenido):
     _exigir(not discusion.oculta and permissions.puede_participar(usuario, discusion.grupo), "Únete al grupo para participar.")
     respuesta = Respuesta.objects.create(discusion=discusion, autor=usuario, contenido=contenido)
-    registrar(emisor=usuario, texto=contenido, respuesta=respuesta)
+    mencionados = registrar(emisor=usuario, texto=contenido, respuesta=respuesta)
+    avisar(
+        [p for p in mencionados if permissions.puede_ver_contenido(p, discusion.grupo)],
+        f"{usuario.nombre} te mencionó en «{discusion.titulo}».", "grupos:discusion", discusion.pk, actor=usuario,
+    )
+    # Quien fue mencionado ya tiene su aviso.
+    if discusion.autor not in mencionados and permissions.puede_ver_contenido(discusion.autor, discusion.grupo):
+        avisar([discusion.autor], f"{usuario.nombre} respondió en «{discusion.titulo}».", "grupos:discusion", discusion.pk, actor=usuario)
     discusion.save(update_fields=["modificada_en"])
     return respuesta
 

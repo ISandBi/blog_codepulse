@@ -3,6 +3,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.errores import ReglaDeNegocio
+from apps.notificaciones.services import avisar
 
 from .models import Identificador, Rol, Usuario, reservar_identificador
 
@@ -127,3 +128,12 @@ def eliminar_cuenta(usuario):
     usuario.save()
     usuario.groups.clear()
     usuario.user_permissions.clear()
+
+
+def cambiar_moderador(*, usuario, admin, es_moderador):
+    if not admin.es_admin:
+        raise ReglaDeNegocio("Solo un administrador nombra moderadores.")
+    usuario.es_moderador = es_moderador
+    usuario.save(update_fields=["es_moderador"])
+    texto = "Ahora eres moderador de la plataforma." if es_moderador else "Ya no eres moderador de la plataforma."
+    avisar([usuario], texto, "usuarios:perfil")

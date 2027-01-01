@@ -4,6 +4,7 @@ from django.utils import timezone
 
 from apps.errores import ReglaDeNegocio
 from apps.menciones.services import registrar
+from apps.notificaciones.services import avisar
 
 from .models import Estado, Publicacion, Revision
 
@@ -22,9 +23,15 @@ def _publicar(revision, admin):
     revision.resuelta_en = ahora
     revision.save()
     publicacion = revision.publicacion
+    primera_vez = publicacion.publicada_en is None
     publicacion.revision_publicada = revision
     publicacion.publicada_en = publicacion.publicada_en or ahora
     publicacion.save()
+    if revision.publicacion.autor_id != admin.pk:
+        avisar([publicacion.autor], f"Tu texto «{revision.titulo}» fue publicado.", "publicaciones:detalle", publicacion.pk)
+    if primera_vez:
+        mencionados = [m.usuario for m in revision.menciones.filter(usuario__isnull=False).select_related("usuario")]
+        avisar(mencionados, f"{publicacion.autor.nombre} te mencionó en «{revision.titulo}».", "publicaciones:detalle", publicacion.pk, actor=publicacion.autor)
 
 
 @transaction.atomic
@@ -49,13 +56,13 @@ def guardar(*, usuario, titulo, contenido, enviar, publicacion=None):
     revision.version += 1
     revision.modificada_en = timezone.now()
 
-    if enviar and usuario.es_admin:
-        _publicar(revision, usuario)
-    else:
-        revision.estado = Estado.PENDIENTE if enviar else Estado.BORRADOR
-        revision.save()
-        publicacion.save()  # actualiza modificada_en
+    publica = enviar and usuario.es_admin
+    revision.estado = Estado.PENDIENTE if enviar and not publica else Estado.BORRADOR
+    revision.save()
+    publicacion.save()  # actualiza modificada_en
     registrar(emisor=usuario, texto=contenido, revision=revision)
+    if publica:
+        _publicar(revision, usuario)
     return publicacion
 
 
@@ -91,6 +98,7 @@ def resolver(*, revision, admin, aprobar, version, comentario=""):
         revision.revisada_por = admin
         revision.resuelta_en = timezone.now()
         revision.save()
+        avisar([revision.publicacion.autor], f"Tu texto «{revision.titulo}» necesita cambios.", "publicaciones:mis_textos")
 
 
 def cambiar_eliminada(*, publicacion, admin, eliminada):

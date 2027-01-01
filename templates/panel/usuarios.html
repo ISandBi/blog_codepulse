@@ -10,6 +10,10 @@
         <select id="rol{{ u.pk }}" name="rol">{% for valor, texto in roles %}<option value="{{ valor }}" {% if valor == u.rol %}selected{% endif %}>{{ texto }}</option>{% endfor %}</select>
         <button class="boton boton--secundario">Cambiar</button>
       </form>
+      {% if u != user and u.is_active and not u.es_admin %}
+      <form method="post" action="{% url 'panel:moderador' u.pk %}">{% csrf_token %}<input type="hidden" name="moderador" value="{% if u.es_moderador %}0{% else %}1{% endif %}">
+        <button class="boton boton--secundario">{% if u.es_moderador %}Quitar moderador{% else %}Hacer moderador{% endif %}</button></form>
+      {% endif %}
       {% if u != user %}
       <form method="post" action="{% url 'panel:cuenta' u.pk %}" data-confirmar="¿Seguro que quieres {% if u.is_active %}desactivar{% else %}reactivar{% endif %} la cuenta de {{ u.nombre }}?">
         {% csrf_token %}<input type="hidden" name="activo" value="{% if u.is_active %}0{% else %}1{% endif %}">

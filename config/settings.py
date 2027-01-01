@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "apps.verificacion",
     "apps.explorar",
     "apps.moderacion",
+    "apps.notificaciones",
 ]
 
 MIDDLEWARE = [
@@ -73,6 +74,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.panel.context_processors.pendientes",
+                "apps.notificaciones.context_processors.sin_leer",
             ],
         },
     },

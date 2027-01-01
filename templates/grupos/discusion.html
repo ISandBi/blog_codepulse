@@ -19,6 +19,11 @@
     {% if modera or participa and r.autor == user %}<form method="post" action="{% url 'grupos:ocultar_respuesta' r.pk %}" data-confirmar="¿Eliminar esta respuesta?" class="acciones">{% csrf_token %}<button class="boton boton--peligro">Eliminar</button></form>{% endif %}
   </article>
 {% empty %}<p class="nota">Aún no hay respuestas.</p>{% endfor %}
+{% if pagina.paginator.num_pages > 1 %}<nav class="paginas" aria-label="Páginas">
+  {% if pagina.has_previous %}<a href="?pagina={{ pagina.previous_page_number }}">← Anteriores</a>{% endif %}
+  <span>{{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a href="?pagina={{ pagina.next_page_number }}">Siguientes →</a>{% endif %}
+</nav>{% endif %}
 {% if participa %}
   <form method="post" class="panel-formulario" data-validar novalidate>{% csrf_token %}{% include "componentes/campos.html" %}<button class="boton">Responder</button></form>
 {% else %}<p class="nota">Únete al grupo para responder.</p>{% endif %}

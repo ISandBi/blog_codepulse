@@ -12,6 +12,7 @@ urlpatterns = [
     path("grupos/", include("apps.grupos.urls")),
     path("verificacion/", include("apps.verificacion.urls")),
     path("moderacion/", include("apps.moderacion.urls")),
+    path("avisos/", include("apps.notificaciones.urls")),
     path("explorar/", include("apps.explorar.urls")),
     # Solo para superusuarios: restablecer contraseñas.
     path("django-admin/", admin.site.urls),
