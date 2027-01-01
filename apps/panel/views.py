@@ -214,3 +214,21 @@ class CambiarModerador(Accion):
             admin=self.request.user,
             es_moderador=self.request.POST.get("moderador") == "1",
         )
+
+
+class Cuentas(SoloAdmin, View):
+    def get(self, request):
+        pendientes = Usuario.objects.filter(
+            correo_verificado=False, confirmacion_solicitada_en__isnull=False, is_active=True
+        ).order_by("confirmacion_solicitada_en")
+        return render(request, "panel/cuentas.html", _paginado(request, "cuentas", pendientes))
+
+
+class ResolverConfirmacion(Accion):
+    destino = "panel:cuentas"
+    exito = "Cuenta revisada."
+
+    def ejecutar(self, pk):
+        usuarios.resolver_confirmacion(
+            usuario=get_object_or_404(Usuario, pk=pk), admin=self.request.user, aprobar=self._decision()
+        )

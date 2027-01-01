@@ -14,7 +14,9 @@ Plataforma privada de publicaciones para una comunidad de software. Django con p
 - **Fotos de perfil y de grupo** con revisión: nadie más las ve hasta que un administrador las aprueba.
 - **Filtro de groserías** y botón de **reportar** contenido, perfiles y grupos.
 - **Fecha de nacimiento** privada, con edad mínima de 13 años.
-- **Recuperación de contraseña** y confirmación de correo.
+- **Cuentas confirmadas por un administrador** (sin servicios de correo): mientras tanto solo se puede leer.
+- **Actualización automática** cada pocos segundos, sin recargar la página ni borrar lo que se está escribiendo.
+- **Recuperación de contraseña** por correo, opcional.
 - **Avisos** dentro del sitio y **moderadores** de plataforma para fotos y reportes.
 - Límites de envío, **aviso de privacidad** y eliminación de la propia cuenta.
 - Móvil primero, modo claro y oscuro, animaciones que respetan "reducir movimiento".
@@ -97,7 +99,8 @@ Después de cualquier cambio, ejecuta las pruebas.
 - El filtro de groserías solo conoce su lista. Para lo demás están los reportes.
 - La edad y el permiso de madre, padre o tutor los declara la persona; no se comprueban.
 - El aviso de privacidad es un borrador: pide que lo revise alguien que conozca la ley.
-- Sin correo configurado no se exige confirmarlo y los mensajes se imprimen en la consola.
+- Sin servidor de correo, en producción no hay recuperación de contraseña: la restablece un superusuario. En desarrollo el enlace sale en la consola.
+- El administrador confirma la cuenta, pero no se comprueba automáticamente que el correo sea de quien se registró.
 - Promover a admin desde el panel no da acceso a `/django-admin/`.
 - Sin me gusta, etiquetas, imágenes dentro de textos, mensajería privada ni avisos por correo.
 

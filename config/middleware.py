@@ -16,7 +16,7 @@ class IPDelProxy:
         return self.get_response(request)
 
 
-# vista: (máximo de envíos, segundos, exige correo verificado)
+# vista: (máximo de envíos, segundos, exige cuenta confirmada)
 LIMITES = {
     "grupos:detalle": (10, 3600, True),
     "grupos:discusion": (30, 600, True),
@@ -30,12 +30,12 @@ LIMITES = {
     "solicitudes:ser_autor": (5, 86400, True),
     "verificacion:solicitar": (5, 86400, True),
     "usuarios:recuperar": (5, 3600, False),
-    "usuarios:reenviar": (3, 3600, False),
+    "usuarios:solicitar_confirmacion": (3, 3600, False),
 }
 
 
 class LimitesDeUso:
-    """Un solo lugar para frenar envíos repetidos y cuentas sin correo confirmado."""
+    """Un solo lugar para frenar envíos repetidos y cuentas sin confirmar."""
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -47,11 +47,11 @@ class LimitesDeUso:
         regla = LIMITES.get(request.resolver_match.view_name)
         if request.method != "POST" or regla is None:
             return None
-        maximo, segundos, exige_correo = regla
+        maximo, segundos, exige_confirmada = regla
         usuario = request.user
         if usuario.is_authenticated:
-            if exige_correo and settings.VERIFICAR_CORREO and not usuario.correo_verificado:
-                return render(request, "usuarios/falta_verificar.html", status=403)
+            if exige_confirmada and not usuario.correo_verificado and not usuario.es_admin:
+                return render(request, "usuarios/falta_confirmar.html", status=403)
             if usuario.es_admin:
                 return None
             quien = usuario.pk

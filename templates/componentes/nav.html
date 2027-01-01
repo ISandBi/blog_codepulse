@@ -1,5 +1,5 @@
 {% with vista=request.resolver_match.view_name app=request.resolver_match.app_name %}
-<nav class="nav" aria-label="Principal">
+<nav class="nav" aria-label="Principal" data-vivo="nav">
   <a href="{% url 'publicaciones:inicio' %}" {% if vista == "publicaciones:inicio" or vista == "publicaciones:detalle" %}aria-current="page"{% endif %}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg><span>Inicio</span></a>
   <a href="{% url 'explorar:inicio' %}" {% if app == "explorar" %}aria-current="page"{% endif %}>

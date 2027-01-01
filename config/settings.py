@@ -57,6 +57,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "config.middleware.LimitesDeUso",
+    "apps.operacion.cambios.MarcarCambios",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "axes.middleware.AxesMiddleware",
 ]
@@ -76,6 +77,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "apps.panel.context_processors.pendientes",
                 "apps.notificaciones.context_processors.sin_leer",
+                "apps.operacion.cambios.contexto",
             ],
         },
     },
@@ -121,7 +123,7 @@ AXES_LOCKOUT_TEMPLATE = "usuarios/bloqueado.html"
 # Máximo de cuentas nuevas por hora desde una misma dirección IP.
 REGISTROS_POR_HORA = int(os.environ.get("REGISTROS_POR_HORA") or 20)
 
-# Correo. Sin EMAIL_HOST los mensajes se imprimen en la consola (solo para desarrollo).
+# Correo, solo para recuperar contraseñas. Sin EMAIL_HOST los mensajes se imprimen en la consola (solo para desarrollo).
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT") or 587)
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
@@ -130,10 +132,10 @@ EMAIL_USE_TLS = True
 EMAIL_TIMEOUT = 10
 EMAIL_BACKEND = f"django.core.mail.backends.{'smtp' if EMAIL_HOST else 'console'}.EmailBackend"
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "CodePulse <no-responder@localhost>")
-# Exigir correo confirmado para publicar. Se activa solo cuando hay servidor de correo.
-VERIFICAR_CORREO = os.environ.get("VERIFICAR_CORREO", "1" if EMAIL_HOST else "0") == "1"
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 2
 CORREO_EN_SEGUNDO_PLANO = not DEBUG
+# Sin forma de enviar correos en producción, no se ofrece el enlace de recuperación.
+RECUPERAR_POR_CORREO = bool(EMAIL_HOST) or DEBUG
 
 # Datos que aparecen en el aviso de privacidad.
 RESPONSABLE_DATOS = os.environ.get("RESPONSABLE_DATOS", "[nombre del responsable]")

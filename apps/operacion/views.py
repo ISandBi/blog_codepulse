@@ -1,7 +1,9 @@
 from django.contrib.auth.decorators import login_not_required
 from django.core.cache import cache
 from django.db import connection
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
+
+from .cambios import version
 
 
 @login_not_required
@@ -16,3 +18,9 @@ def salud(request):
     except Exception:
         return HttpResponse("error", status=503, content_type="text/plain")
     return HttpResponse("ok", content_type="text/plain")
+
+
+def cambios(request):
+    respuesta = JsonResponse({"v": version()})
+    respuesta["Cache-Control"] = "no-store"
+    return respuesta

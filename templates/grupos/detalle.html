@@ -45,7 +45,7 @@
   {% endif %}
   <h2>Discusiones</h2>
   {% for d in pagina %}
-    <article class="tarjeta">
+    <article class="tarjeta" data-clave="d{{ d.pk }}">
       {% include "componentes/autor.html" with persona=d.autor fecha=d.creada_en %}
       <h3><a class="estirado" href="{% url 'grupos:discusion' d.pk %}">{{ d.titulo }}</a></h3>
       <p class="extracto">{{ d.contenido|truncatewords:24 }}</p>
@@ -54,9 +54,9 @@
     <div class="vacio">{% include "componentes/pulso.html" %}<h3>Nadie ha abierto conversación</h3><p>{% if participa %}Abre la primera con el botón de arriba.{% else %}Únete para empezar una.{% endif %}</p></div>
   {% endfor %}
   {% include "componentes/paginas.html" %}
-  <details><summary>Integrantes ({{ total }})</summary>
+  <details data-vivo="integrantes"><summary>Integrantes ({{ total }})</summary>
     {% for m in miembros %}
-      <article class="gestion">
+      <article class="gestion" data-clave="m{{ m.pk }}">
         <div>{% include "componentes/autor.html" with persona=m.usuario fecha=None %}<p class="meta">{{ m.get_rol_display }}</p></div>
         {% if modera and m.rol != "propietario" %}
         <form method="post" action="{% url 'grupos:miembro' m.pk %}" class="controles" data-confirmar="¿Aplicar este cambio a {{ m.usuario.nombre }}?">{% csrf_token %}

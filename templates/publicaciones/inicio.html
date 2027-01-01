@@ -16,8 +16,8 @@
   </nav>
 </header>
 {% if not user.fecha_nacimiento %}<p class="aviso">Completa tu perfil: <a href="{% url 'usuarios:perfil' %}">agrega tu fecha de nacimiento</a>.</p>{% endif %}
-<div class="columnas">
-  <section aria-labelledby="t-feed">
+<div class="columnas" data-vivo="columnas">
+  <section aria-labelledby="t-feed" data-vivo="feed">
     <h2 id="t-feed">Publicaciones recientes</h2>
     {% for p in pagina %}
       {% include "componentes/publicacion.html" %}
@@ -31,7 +31,7 @@
     {% endfor %}
     {% include "componentes/paginas.html" %}
   </section>
-  <aside>
+  <aside data-vivo="lateral">
     <section aria-labelledby="t-rec">
       <h2 id="t-rec">Grupos para descubrir</h2>
       {% for g in recomendados %}{% include "componentes/grupo.html" %}

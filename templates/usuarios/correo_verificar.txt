@@ -1,6 +1,0 @@
-Hola, {{ usuario.nombre }}:
-
-Confirma tu correo abriendo este enlace (vale 3 días):
-{{ enlace }}
-
-Si no creaste una cuenta en CodePulse, ignora este mensaje.

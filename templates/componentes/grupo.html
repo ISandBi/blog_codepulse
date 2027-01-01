@@ -1,4 +1,4 @@
-<article class="tarjeta grupo grupo--{{ g.color }}">
+<article data-clave="g{{ g.pk }}" class="tarjeta grupo grupo--{{ g.color }}">
   {% include "componentes/avatar.html" with objeto=g grupo=True grande=False %}
   <div class="grupo-datos">
     <h3><a class="estirado" href="{% url 'grupos:detalle' g.slug %}">{{ g.nombre }}</a></h3>

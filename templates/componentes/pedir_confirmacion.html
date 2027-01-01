@@ -1,0 +1,2 @@
+{% if user.confirmacion_solicitada_en %}<p><span class="estado estado--pendiente">Solicitud enviada</span> Un administrador la revisará.</p>
+{% else %}<form method="post" action="{% url 'usuarios:solicitar_confirmacion' %}">{% csrf_token %}<button class="boton">Pedir confirmación al administrador</button></form>{% endif %}

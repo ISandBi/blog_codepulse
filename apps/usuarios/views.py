@@ -24,7 +24,7 @@ from apps.moderacion import services as moderacion
 from apps.moderacion.forms import FotoForm
 from apps.publicaciones.selectors import publicadas
 
-from . import correo, services
+from . import services
 from .forms import AliasForm, AliasLimpioForm, EliminarCuentaForm, EntrarForm, NacimientoForm, PerfilForm, RegistroForm
 from .forms import RecuperarForm
 from .models import Usuario
@@ -37,6 +37,7 @@ class Entrar(LoginView):
     template_name = "usuarios/entrar.html"
     authentication_form = EntrarForm
     redirect_authenticated_user = True
+    extra_context = {"recuperar_por_correo": settings.RECUPERAR_POR_CORREO}
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -88,8 +89,7 @@ def registro(request):
                 moderacion.subir_foto(autor=usuario, imagen=foto, usuario=usuario)
             login(request, usuario, backend="django.contrib.auth.backends.ModelBackend")
             messages.success(request, f"¡Bienvenido, {usuario.nombre}!")
-            if not usuario.correo_verificado and correo.enviar_verificacion(request, usuario):
-                messages.success(request, "Te enviamos un enlace para confirmar tu correo.")
+            messages.success(request, "Un administrador revisará tu cuenta para que puedas participar.")
             return redirect("publicaciones:inicio")
     return render(request, "usuarios/registro.html", {"form": form})
 
@@ -162,23 +162,14 @@ class CambiarPassword(PasswordChangeView):
         return super().form_valid(form)
 
 
-@login_not_required
-def confirmar_correo(request, token):
-    if correo.confirmar(token):
-        messages.success(request, "Correo confirmado.")
-    else:
-        messages.error(request, "El enlace no es válido o ya venció. Pide uno nuevo desde tu perfil.")
-    return redirect("publicaciones:inicio" if request.user.is_authenticated else "usuarios:entrar")
-
-
 @require_POST
-def reenviar_verificacion(request):
-    if request.user.correo_verificado:
-        messages.success(request, "Tu correo ya está confirmado.")
-    elif correo.enviar_verificacion(request, request.user):
-        messages.success(request, "Enlace enviado. Revisa tu correo.")
+def solicitar_confirmacion(request):
+    try:
+        services.solicitar_confirmacion(request.user)
+    except ReglaDeNegocio as error:
+        messages.error(request, str(error))
     else:
-        messages.error(request, "No pudimos enviar el correo. Inténtalo más tarde.")
+        messages.success(request, "Solicitud enviada al administrador.")
     return redirect("usuarios:perfil")
 
 
@@ -197,8 +188,6 @@ class Restablecer(PasswordResetConfirmView):
     def form_valid(self, form):
         response = super().form_valid(form)
         reset(username=self.user.email)  # Quita el bloqueo por intentos fallidos.
-        self.user.correo_verificado = True  # Recibió el enlace: el correo es suyo.
-        self.user.save(update_fields=["correo_verificado"])
         messages.success(self.request, "Contraseña cambiada. Ya puedes entrar.")
         return response
 

@@ -12,7 +12,7 @@
 </article>
 <h2>Respuestas</h2>
 {% for r in respuestas %}
-  <article class="tarjeta">
+  <article class="tarjeta" data-clave="r{{ r.pk }}">
     {% include "componentes/autor.html" with persona=r.autor fecha=r.creada_en %}
     <div>{{ r.contenido|con_menciones:r.menciones|linebreaks }}</div>
     <p><a class="reportar" href="{% url 'moderacion:reportar' 'respuesta' r.pk %}">Reportar respuesta</a></p>

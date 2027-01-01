@@ -10,9 +10,10 @@
   <link rel="stylesheet" href="{% static 'css/componentes.css' %}">
   <link rel="stylesheet" href="{% static 'css/pantallas.css' %}">
   <link rel="stylesheet" href="{% static 'css/motion.css' %}">
+  <script src="{% static 'js/vivo.js' %}" defer></script>
   <script src="{% static 'js/app.js' %}" defer></script>
 </head>
-<body class="{% if user.is_authenticated %}con-nav{% else %}sin-nav{% endif %} {% block clase_body %}{% endblock %}">
+<body class="{% if user.is_authenticated %}con-nav{% else %}sin-nav{% endif %} {% block clase_body %}{% endblock %}"{% if version_contenido %} data-version="{{ version_contenido }}"{% endif %}>
   <div class="ambiente" aria-hidden="true"><i class="luz luz--a"></i><i class="luz luz--b"></i><i class="luz luz--c"></i></div>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   <header class="barra">
@@ -21,16 +22,16 @@
       CodePulse
     </a>
     {% if user.is_authenticated %}<div class="barra-buscador">{% include "componentes/buscador.html" with id_buscador="buscar-barra" consulta="" enfocar=False %}</div>{% endif %}
-    {% if user.is_authenticated %}<a class="campana" href="{% url 'notificaciones:lista' %}" aria-label="Avisos{% if avisos_sin_leer %}: {{ avisos_sin_leer }} sin leer{% endif %}">
+    {% if user.is_authenticated %}<a class="campana" data-vivo="campana" href="{% url 'notificaciones:lista' %}" aria-label="Avisos{% if avisos_sin_leer %}: {{ avisos_sin_leer }} sin leer{% endif %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg>{% if avisos_sin_leer %}<b class="contador" aria-hidden="true">{{ avisos_sin_leer }}</b>{% endif %}</a>{% endif %}
     <button class="boton-tema" type="button" data-cambiar-tema aria-label="Cambiar entre modo claro y oscuro">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="relleno" d="M12 4a8 8 0 0 1 0 16z"/></svg>
     </button>
   </header>
   {% if user.is_authenticated %}{% include "componentes/nav.html" %}{% endif %}
-  <main id="contenido" class="contenido">
-    {% if messages %}
-      <ul class="mensajes" role="status">
+  <main id="contenido" class="contenido" data-vivo="principal">
+    {% if not es_actualizacion and messages %}
+      <ul class="mensajes" role="status" data-fijo>
         {% for m in messages %}<li class="mensaje mensaje--{{ m.tags }}">{{ m }}</li>{% endfor %}
       </ul>
     {% endif %}

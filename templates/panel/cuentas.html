@@ -1,0 +1,15 @@
+{% extends "panel/base.html" %}
+{% load fechas %}
+{% block titulo %}Cuentas por confirmar{% endblock %}
+{% block panel %}
+{% for u in cuentas %}
+  <article class="revision" data-clave="c{{ u.pk }}">
+    <p class="meta">Pidió confirmación {{ u.confirmacion_solicitada_en|hace }}</p>
+    <h2>{{ u.nombre }}</h2>
+    <p>{{ u.email }} · @{{ u.alias }}</p>
+    <form method="post" action="{% url 'panel:resolver_confirmacion' u.pk %}" class="acciones">{% csrf_token %}
+      <button class="boton boton--peligro" name="decision" value="rechazar">Rechazar</button><button class="boton" name="decision" value="aprobar">Confirmar cuenta</button></form>
+  </article>
+{% empty %}<div class="vacio">{% include "componentes/pulso.html" %}<h2>No hay cuentas por confirmar</h2></div>{% endfor %}
+{% include "componentes/paginas.html" %}
+{% endblock %}

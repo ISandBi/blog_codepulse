@@ -1,5 +1,5 @@
 {% load menciones %}
-<article class="tarjeta publicacion">
+<article class="tarjeta publicacion" data-clave="p{{ p.pk }}">
   {% include "componentes/autor.html" with persona=p.autor fecha=p.publicada_en %}
   <h3><a class="estirado" href="{% url 'publicaciones:detalle' p.pk %}">{{ p.revision_publicada.titulo }}</a></h3>
   <p class="extracto">{{ p.revision_publicada.contenido|truncatewords:28|con_menciones:p.revision_publicada.menciones }}</p>

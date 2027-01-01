@@ -7,7 +7,7 @@
   <p class="meta">@{{ user.alias }} · {{ user.email }} · {{ user.get_rol_display }}</p>
 </header>
 {% if not user.correo_verificado %}
-  <form method="post" action="{% url 'usuarios:reenviar' %}" class="aviso">{% csrf_token %}<p>Falta confirmar tu correo.</p><button class="boton">Enviar enlace</button></form>
+  <div class="aviso"><p>Tu cuenta aún no está confirmada.</p>{% include "componentes/pedir_confirmacion.html" %}</div>
 {% endif %}
 {% url 'moderacion:foto_perfil' as accion_foto %}
 <details {% if foto_pendiente %}open{% endif %}><summary class="boton boton--secundario">Cambiar foto de perfil</summary>

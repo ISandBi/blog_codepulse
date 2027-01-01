@@ -26,3 +26,7 @@ Un administrador los nombra en **Panel › Usuarios**. Revisan fotos y reportes,
 ## Fecha de nacimiento
 
 Obligatoria al registrarse (13 años como mínimo). No se muestra a nadie. Las cuentas anteriores la agregan una vez desde su perfil.
+
+## Confirmación de cuentas
+
+Al registrarse, la cuenta queda pendiente y la solicitud aparece en **Panel › Cuentas**. El administrador revisa los datos por su cuenta y la confirma o rechaza. Sin confirmar se puede leer, pero no publicar ni participar. Si se rechaza, la persona puede volver a pedirla desde su perfil.

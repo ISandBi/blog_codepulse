@@ -66,3 +66,6 @@
 
 .escenario--registro .luz--a { top: -40vmax; right: auto; left: -40vmax; background: radial-gradient(closest-side, rgb(146 43 88 / .65), transparent); }
 .escenario--registro .luz--b { left: auto; right: -40vmax; animation-name: deriva-a; background: radial-gradient(closest-side, rgb(139 63 199 / .60), transparent); }
+
+/* Lo que solo se actualiza no repite la animación de entrada. */
+.sin-entrada, .sin-entrada * { animation: none !important; }

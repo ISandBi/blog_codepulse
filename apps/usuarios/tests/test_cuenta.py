@@ -2,7 +2,6 @@ import re
 
 from django.core import mail
 from django.core.cache import cache
-from django.test import override_settings
 from django.urls import reverse
 
 from apps.grupos import services as grupos
@@ -22,26 +21,48 @@ class Base(ConUsuarios):
         return re.search(r"http://testserver(\S+)", mail.outbox[-1].body).group(1)
 
 
-class Correo(Base):
-    @override_settings(VERIFICAR_CORREO=True)
-    def test_sin_confirmar_lee_pero_no_participa(self):
+class Confirmacion(Base):
+    def registrar(self):
         self.client.post(reverse("usuarios:registro"), {
             "nombre": "Nuevo", "alias": "nuevo", "email": "n@x.mx", "password": PASSWORD,
             "fecha_nacimiento": "2000-05-10", "acepto": "on",
         })
+        return Usuario.objects.get(email="n@x.mx")
+
+    def grupo(self):
         grupo = grupos.crear(usuario=self.autor, nombre="Python", slug="python", descripcion="x", acceso="publico", color="rosa")
-        url = reverse("grupos:unirse", args=[grupo.slug])
+        return reverse("grupos:unirse", args=[grupo.slug])
+
+    def resolver(self, persona, decision):
+        self.client.force_login(self.admin)
+        self.client.post(reverse("panel:resolver_confirmacion", args=[persona.pk]), {"decision": decision})
+        persona.refresh_from_db()
+        self.client.force_login(persona)
+
+    def test_sin_confirmar_lee_pero_no_participa(self):
+        persona, url = self.registrar(), self.grupo()
+        self.assertEqual(mail.outbox, [])
         self.assertEqual(self.client.get("/").status_code, 200)
         self.assertEqual(self.client.post(url).status_code, 403)
-        self.client.get(self.enlace())
-        self.assertTrue(Usuario.objects.get(email="n@x.mx").correo_verificado)
+        self.resolver(persona, "aprobar")
         self.assertEqual(self.client.post(url).status_code, 302)
 
-    def test_enlace_alterado_no_confirma(self):
-        Usuario.objects.filter(pk=self.lector.pk).update(correo_verificado=False)
-        self.client.get(reverse("usuarios:confirmar", args=["falso"]))
-        self.assertFalse(Usuario.objects.get(pk=self.lector.pk).correo_verificado)
+    def test_rechazada_puede_volver_a_pedirla(self):
+        persona = self.registrar()
+        self.resolver(persona, "rechazar")
+        self.assertFalse(persona.correo_verificado)
+        self.client.post(reverse("usuarios:solicitar_confirmacion"))
+        persona.refresh_from_db()
+        self.assertIsNotNone(persona.confirmacion_solicitada_en)
 
+    def test_nadie_se_confirma_solo(self):
+        persona = self.registrar()
+        self.client.post(reverse("panel:resolver_confirmacion", args=[persona.pk]), {"decision": "aprobar"})
+        persona.refresh_from_db()
+        self.assertFalse(persona.correo_verificado)
+
+
+class Recuperacion(Base):
     def test_recuperar_contrasena(self):
         self.client.post(reverse("usuarios:recuperar"), {"email": "eli@x.mx"})
         url = self.client.get(self.enlace()).url

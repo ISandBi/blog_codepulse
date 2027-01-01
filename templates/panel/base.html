@@ -4,6 +4,7 @@
 {% with v=request.resolver_match.url_name %}
 <nav class="pestanas" aria-label="Secciones del panel">
   {% if user.es_admin %}
+  <a href="{% url 'panel:cuentas' %}" {% if v == "cuentas" %}aria-current="page"{% endif %}>Cuentas {% if cuentas_pendientes %}<b class="contador">{{ cuentas_pendientes }}</b>{% endif %}</a>
   <a href="{% url 'panel:textos' %}" {% if v == "textos" %}aria-current="page"{% endif %}>Textos {% if textos_pendientes %}<b class="contador">{{ textos_pendientes }}</b>{% endif %}</a>
   <a href="{% url 'panel:permisos' %}" {% if v == "permisos" %}aria-current="page"{% endif %}>Permisos {% if permisos_pendientes %}<b class="contador">{{ permisos_pendientes }}</b>{% endif %}</a>
   <a href="{% url 'panel:publicaciones' %}" {% if v == "publicaciones" %}aria-current="page"{% endif %}>Publicaciones</a>

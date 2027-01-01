@@ -7,7 +7,7 @@ Guía para un servidor Ubuntu propio con nginx, Gunicorn, PostgreSQL y Redis.
 | Qué | Para qué |
 |-----|----------|
 | Servidor (VPS) y dominio | Alojar el sitio |
-| Servicio de correo SMTP | Confirmar cuentas y recuperar contraseñas |
+| Servicio de correo SMTP (opcional) | Solo para recuperar contraseñas |
 | Lugar para respaldos **fuera del servidor** | Sobrevivir a la pérdida del disco |
 
 ## 2. Instalar
@@ -93,6 +93,12 @@ Fueron solo lecturas, sin nginx ni fotos y con una misma sesión. No equivale a 
 python scripts/prueba_carga.py http://127.0.0.1:8000 correo@dominio.com "contraseña" -c 20 -s 30
 ```
 
+## Actualización automática
+
+Cada pestaña visible pregunta cada 7 u 8 segundos a `/cambios/`, y solo vuelve a pedir la página si alguien modificó algo. En la misma máquina de 2 núcleos, `/cambios/` respondió unas 900 peticiones por segundo.
+
+Con actividad constante casi cada consulta termina pidiendo la página. A unas 100 páginas por segundo, el cálculo da cerca de **700 pestañas visibles a la vez** como límite de esa máquina (estimación, no medida). Para subirlo: más núcleos, o aumentar `CADA` en `static/js/vivo.js`.
+
 ## Lo que todavía no incluye
 
-CDN, varios servidores (solo queda preparado el almacenamiento S3), cola de tareas persistente y alertas automáticas. Los correos salen en un hilo aparte: si el servidor se reinicia, la persona pide el enlace otra vez.
+CDN, varios servidores (solo queda preparado el almacenamiento S3), cola de tareas persistente y alertas automáticas. Los correos de recuperación salen en un hilo aparte: si el servidor se reinicia, la persona pide el enlace otra vez.

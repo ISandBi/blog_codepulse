@@ -8,6 +8,7 @@ from django.core.management import call_command
 from django.test import TestCase, override_settings
 
 from apps.usuarios.segundo_plano import enviar_correo
+from apps.usuarios.tests.base import ConUsuarios
 
 
 class Operacion(TestCase):
@@ -30,3 +31,25 @@ class Operacion(TestCase):
     def test_correo_en_segundo_plano(self):
         enviar_correo("Hola", "cuerpo", ["a@x.mx"]).result(timeout=5)
         self.assertEqual(len(mail.outbox), 1)
+
+
+class Actualizacion(ConUsuarios):
+    def version(self):
+        return self.client.get("/cambios/").json()["v"]
+
+    def test_sube_solo_cuando_algo_cambia(self):
+        self.client.force_login(self.lector)
+        antes = self.version()
+        self.client.get("/")
+        self.assertEqual(self.version(), antes)
+        self.client.post("/cuenta/perfil/", {"nombre": "Eli Dos"})
+        self.assertGreater(self.version(), antes)
+
+    def test_exige_sesion(self):
+        self.assertEqual(self.client.get("/cambios/").status_code, 302)
+
+    def test_el_refresco_no_marca_avisos_como_leidos(self):
+        self.lector.notificaciones.create(texto="Hola", url="/")
+        self.client.force_login(self.lector)
+        self.client.get("/avisos/", headers={"X-Actualizacion": "1"})
+        self.assertTrue(self.lector.notificaciones.filter(leida=False).exists())
