@@ -15,14 +15,10 @@ Guía para un servidor Ubuntu propio con nginx, Gunicorn, PostgreSQL y Redis.
 ```bash
 sudo apt install python3-venv postgresql redis-server nginx certbot python3-certbot-nginx git
 sudo adduser --system --group --home /srv/codepulse codepulse
-sudo -u codepulse git clone https://github.com/ISandBi/blog_codepulse.git /srv/codepulse/app
-```
-
-Las plantillas de `deploy/` suponen que el proyecto está en `/srv/codepulse`: cambia las rutas si usas `app/` u otra carpeta.
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements-prod.txt
+sudo -u codepulse git clone https://github.com/ISandBi/blog_codepulse.git /srv/codepulse
+cd /srv/codepulse
+sudo -u codepulse python3 -m venv .venv
+sudo -u codepulse .venv/bin/pip install -r requirements-prod.txt
 sudo -u postgres createuser codepulse --pwprompt
 sudo -u postgres createdb codepulse -O codepulse
 sudo -u postgres psql -d codepulse -c "CREATE EXTENSION IF NOT EXISTS pg_trgm"
@@ -31,7 +27,12 @@ sudo usermod -aG codepulse www-data     # nginx lee las fotos
 
 ## 3. Configurar `/etc/codepulse.env`
 
-Permisos `600`. Sin comillas ni `export`.
+Sin comillas ni `export`. Protégelo y enlázalo para que los comandos de `manage.py` también lo lean:
+
+```bash
+sudo chown root:codepulse /etc/codepulse.env && sudo chmod 640 /etc/codepulse.env
+sudo ln -s /etc/codepulse.env /srv/codepulse/.env
+```
 
 ```
 DJANGO_SECRET_KEY=(genera una larga y aleatoria)
@@ -55,17 +56,17 @@ CORREO_PRIVACIDAD=...
 
 ## 4. Arrancar
 
-Con esas variables cargadas:
-
 ```bash
-python manage.py migrate
-python manage.py collectstatic --noinput
-python manage.py createsuperuser
+sudo -u codepulse .venv/bin/python manage.py migrate
+sudo -u codepulse .venv/bin/python manage.py collectstatic --noinput
+sudo -u codepulse .venv/bin/python manage.py createsuperuser
 ```
 
 Copia `deploy/codepulse.service`, `deploy/nginx.conf` y `deploy/codepulse_proxy.conf` a las rutas que indica cada archivo, pide el certificado con `certbot` y activa el servicio. Comprueba `https://tudominio.com/salud/`.
 
-Sin Redis, ejecuta además `python manage.py createcachetable`.
+Sin Redis, ejecuta además `manage.py createcachetable`.
+
+Probé la aplicación con nginx, Gunicorn, PostgreSQL y Redis, pero no estos pasos de instalación en un servidor nuevo.
 
 ## 5. Mantenerlo
 
