@@ -73,6 +73,11 @@ def quitar_foto(*, destino, actor):
     destino.foto = None
 
 
+def borrar_fotos_de(usuario):
+    for foto in Foto.objects.filter(para_usuario=usuario):
+        _borrar(foto)
+
+
 def objeto_reportable(tipo, objeto_id, usuario):
     """El objeto, solo si esta persona puede verlo; si no, None."""
     if tipo == "publicacion":

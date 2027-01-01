@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Revisa tu correo{% endblock %}
+{% block clase_body %}escenario{% endblock %}
+{% block contenido %}
+<section class="acceso">
+  <h1 class="degradado">Revisa tu correo</h1>
+  <p class="entradilla">Si hay una cuenta con ese correo, en unos minutos te llegará el enlace. Revisa también la carpeta de spam.</p>
+  <p><a href="{% url 'usuarios:entrar' %}">Volver a iniciar sesión</a></p>
+</section>
+{% endblock %}

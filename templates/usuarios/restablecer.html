@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Nueva contraseña{% endblock %}
+{% block clase_body %}escenario{% endblock %}
+{% block contenido %}
+<section class="acceso">
+  <h1 class="degradado">Nueva contraseña</h1>
+  {% if validlink %}<form method="post" novalidate data-validar>{% csrf_token %}{% include "componentes/campos.html" %}<button class="boton boton--ancho">Guardar contraseña</button></form>
+  {% else %}<p class="entradilla">El enlace no es válido o ya venció. <a href="{% url 'usuarios:recuperar' %}">Pide otro</a>.</p>{% endif %}
+  <p><a href="{% url 'usuarios:entrar' %}">Volver a iniciar sesión</a></p>
+</section>
+{% endblock %}

@@ -11,5 +11,6 @@
     {% csrf_token %}{% include "componentes/campos.html" %}
     <button class="boton boton--ancho">Crear cuenta</button>
   </form>
+  <p class="ayuda"><a href="{% url 'privacidad' %}" target="_blank" rel="noopener">Leer el aviso de privacidad</a></p>
 </section>
 {% endblock %}

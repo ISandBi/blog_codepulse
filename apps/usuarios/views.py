@@ -1,8 +1,15 @@
+from axes.utils import reset
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_not_required
-from django.contrib.auth.views import LoginView, LogoutView, PasswordChangeView
+from django.contrib.auth.views import (
+    LoginView,
+    LogoutView,
+    PasswordChangeView,
+    PasswordResetConfirmView,
+    PasswordResetView,
+)
 from django.core.cache import cache
 from django.db import IntegrityError
 from django.shortcuts import get_object_or_404, redirect, render
@@ -17,8 +24,8 @@ from apps.moderacion import services as moderacion
 from apps.moderacion.forms import FotoForm
 from apps.publicaciones.selectors import publicadas
 
-from . import services
-from .forms import AliasForm, AliasLimpioForm, EntrarForm, NacimientoForm, PerfilForm, RegistroForm
+from . import correo, services
+from .forms import AliasForm, AliasLimpioForm, EliminarCuentaForm, EntrarForm, NacimientoForm, PerfilForm, RegistroForm
 from .models import Usuario
 
 
@@ -67,6 +74,7 @@ def registro(request):
     elif request.method == "POST" and form.is_valid():
         datos = dict(form.cleaned_data)
         foto = datos.pop("foto")
+        datos.pop("acepto")
         try:
             usuario = services.registrar(**datos)
         except ReglaDeNegocio as error:
@@ -79,6 +87,8 @@ def registro(request):
                 moderacion.subir_foto(autor=usuario, imagen=foto, usuario=usuario)
             login(request, usuario, backend="django.contrib.auth.backends.ModelBackend")
             messages.success(request, f"¡Bienvenido, {usuario.nombre}!")
+            if not usuario.correo_verificado and correo.enviar_verificacion(request, usuario):
+                messages.success(request, "Te enviamos un enlace para confirmar tu correo.")
             return redirect("publicaciones:inicio")
     return render(request, "usuarios/registro.html", {"form": form})
 
@@ -149,3 +159,70 @@ class CambiarPassword(PasswordChangeView):
     def form_valid(self, form):
         messages.success(self.request, "Tu contraseña se cambió.")
         return super().form_valid(form)
+
+
+@login_not_required
+def confirmar_correo(request, token):
+    if correo.confirmar(token):
+        messages.success(request, "Correo confirmado.")
+    else:
+        messages.error(request, "El enlace no es válido o ya venció. Pide uno nuevo desde tu perfil.")
+    return redirect("publicaciones:inicio" if request.user.is_authenticated else "usuarios:entrar")
+
+
+@require_POST
+def reenviar_verificacion(request):
+    if request.user.correo_verificado:
+        messages.success(request, "Tu correo ya está confirmado.")
+    elif correo.enviar_verificacion(request, request.user):
+        messages.success(request, "Enlace enviado. Revisa tu correo.")
+    else:
+        messages.error(request, "No pudimos enviar el correo. Inténtalo más tarde.")
+    return redirect("usuarios:perfil")
+
+
+class Recuperar(PasswordResetView):
+    template_name = "usuarios/recuperar.html"
+    email_template_name = "usuarios/correo_recuperar.txt"
+    subject_template_name = "usuarios/correo_recuperar_asunto.txt"
+    success_url = reverse_lazy("usuarios:recuperar_enviado")
+
+
+class Restablecer(PasswordResetConfirmView):
+    template_name = "usuarios/restablecer.html"
+    success_url = reverse_lazy("usuarios:entrar")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        reset(username=self.user.email)  # Quita el bloqueo por intentos fallidos.
+        self.user.correo_verificado = True  # Recibió el enlace: el correo es suyo.
+        self.user.save(update_fields=["correo_verificado"])
+        messages.success(self.request, "Contraseña cambiada. Ya puedes entrar.")
+        return response
+
+
+def eliminar_cuenta(request):
+    form = EliminarCuentaForm(request.user, request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            services.eliminar_cuenta(request.user)
+        except ReglaDeNegocio as error:
+            messages.error(request, str(error))
+        else:
+            logout(request)
+            messages.success(request, "Tu cuenta y tus datos personales se eliminaron.")
+            return redirect("usuarios:entrar")
+    return render(request, "usuarios/eliminar.html", {"form": form})
+
+
+@login_not_required
+def privacidad(request):
+    return render(
+        request,
+        "legal/privacidad.html",
+        {
+            "responsable": settings.RESPONSABLE_DATOS,
+            "contacto": settings.CORREO_PRIVACIDAD,
+            "domicilio": settings.DIRECCION_RESPONSABLE,
+        },
+    )

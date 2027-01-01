@@ -66,3 +66,6 @@ input[type=file]::file-selector-button { min-height: 36px; margin-right: .75rem;
 .reportar { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--texto-s); color: var(--texto-suave); position: relative; z-index: 1; }
 details > summary.boton { list-style: none; margin-bottom: 1rem; }
 details > summary.boton::-webkit-details-marker { display: none; }
+.texto-legal { line-height: 1.7; }
+.texto-legal h2 { margin-top: 1.5rem; font-size: var(--texto-l, 1.125rem); }
+.texto-legal ul { padding-left: 1.25rem; }

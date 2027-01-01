@@ -3,6 +3,7 @@ import shutil
 import tempfile
 from datetime import date
 
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from django.urls import reverse
@@ -25,6 +26,7 @@ def imagen(formato="JPEG", nombre="a.jpg", tam=(900, 600)):
 
 class ConMedia(ConUsuarios):
     def setUp(self):
+        cache.clear()
         carpeta = tempfile.mkdtemp()
         ajuste = override_settings(MEDIA_ROOT=carpeta)
         ajuste.enable()
@@ -32,7 +34,7 @@ class ConMedia(ConUsuarios):
         self.addCleanup(ajuste.disable)
 
     def registro(self, **extra):
-        datos = {"nombre": "Nuevo", "alias": "nuevo", "email": "n@x.mx", "password": PASSWORD, "fecha_nacimiento": "2000-05-10"}
+        datos = {"nombre": "Nuevo", "alias": "nuevo", "email": "n@x.mx", "password": PASSWORD, "fecha_nacimiento": "2000-05-10", "acepto": "on"}
         return self.client.post(reverse("usuarios:registro"), datos | extra)
 
     def subir(self, usuario, archivo=None, url=None):

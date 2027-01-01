@@ -45,6 +45,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "config.middleware.IPDelProxy",
     "config.middleware.PoliticaDeContenido",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -53,6 +54,7 @@ MIDDLEWARE = [
     # Todo requiere sesión salvo lo marcado con @login_not_required.
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "config.middleware.LimitesDeUso",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "axes.middleware.AxesMiddleware",
 ]
@@ -113,6 +115,37 @@ AXES_LOCKOUT_TEMPLATE = "usuarios/bloqueado.html"
 # Máximo de cuentas nuevas por hora desde una misma dirección IP.
 REGISTROS_POR_HORA = int(os.environ.get("REGISTROS_POR_HORA") or 20)
 
+# Correo. Sin EMAIL_HOST los mensajes se imprimen en la consola (solo para desarrollo).
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT") or 587)
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 10
+EMAIL_BACKEND = f"django.core.mail.backends.{'smtp' if EMAIL_HOST else 'console'}.EmailBackend"
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "CodePulse <no-responder@localhost>")
+# Exigir correo confirmado para publicar. Se activa solo cuando hay servidor de correo.
+VERIFICAR_CORREO = os.environ.get("VERIFICAR_CORREO", "1" if EMAIL_HOST else "0") == "1"
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 2
+
+# Datos que aparecen en el aviso de privacidad.
+RESPONSABLE_DATOS = os.environ.get("RESPONSABLE_DATOS", "[nombre del responsable]")
+CORREO_PRIVACIDAD = os.environ.get("CORREO_PRIVACIDAD", "[correo de contacto]")
+DIRECCION_RESPONSABLE = os.environ.get("DIRECCION_RESPONSABLE", "[domicilio del responsable]")
+
+DETRAS_DE_PROXY = os.environ.get("DJANGO_DETRAS_DE_PROXY") == "1"
+
+# En producción los contadores se comparten entre procesos a través de la base de datos.
+if not DEBUG:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache"}}
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"consola": {"class": "logging.StreamHandler"}},
+    "loggers": {"django.request": {"handlers": ["consola"], "level": "ERROR", "propagate": False}},
+}
+
 LOGIN_URL = "usuarios:entrar"
 LOGIN_REDIRECT_URL = "publicaciones:inicio"
 LOGOUT_REDIRECT_URL = "usuarios:entrar"
@@ -143,5 +176,5 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SSL_REDIRECT", "1") == "1"
     SECURE_HSTS_SECONDS = 3600
     # Solo si un proxy de confianza termina HTTPS y envía esta cabecera.
-    if os.environ.get("DJANGO_DETRAS_DE_PROXY") == "1":
+    if DETRAS_DE_PROXY:
         SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

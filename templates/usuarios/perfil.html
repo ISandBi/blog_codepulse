@@ -6,6 +6,9 @@
   <h1>{{ user.nombre }} {% if user.verificado %}{% include "componentes/insignia.html" %}{% endif %}</h1>
   <p class="meta">@{{ user.alias }} · {{ user.email }} · {{ user.get_rol_display }}</p>
 </header>
+{% if not user.correo_verificado %}
+  <form method="post" action="{% url 'usuarios:reenviar' %}" class="aviso">{% csrf_token %}<p>Falta confirmar tu correo.</p><button class="boton">Enviar enlace</button></form>
+{% endif %}
 {% url 'moderacion:foto_perfil' as accion_foto %}
 <details {% if foto_pendiente %}open{% endif %}><summary class="boton boton--secundario">Cambiar foto de perfil</summary>
   {% include "componentes/cambiar_foto.html" with accion=accion_foto tiene_foto=user.foto_id %}
@@ -26,6 +29,8 @@
   {% if user.puede_publicar %}<li><a href="{% url 'publicaciones:mis_textos' %}">Mis textos</a></li>{% endif %}
   {% if user.es_lector %}<li><a href="{% url 'solicitudes:ser_autor' %}">Quiero ser autor</a></li>{% endif %}
   <li><a href="{% url 'usuarios:password' %}">Cambiar contraseña</a></li>
+  <li><a href="{% url 'privacidad' %}">Aviso de privacidad</a></li>
+  <li><a href="{% url 'usuarios:eliminar' %}">Eliminar mi cuenta</a></li>
 </ul>
 <form method="post" class="panel-formulario">{% csrf_token %}{% include "componentes/campos.html" %}<button class="boton">Guardar nombre</button></form>
 <form method="post" action="{% url 'usuarios:salir' %}">{% csrf_token %}<button class="boton boton--secundario">Cerrar sesión</button></form>

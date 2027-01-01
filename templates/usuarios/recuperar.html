@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Recuperar contraseña{% endblock %}
+{% block clase_body %}escenario{% endblock %}
+{% block contenido %}
+<section class="acceso">
+  <h1 class="degradado">Recupera tu contraseña</h1>
+  <p class="entradilla">Escribe tu correo y te enviamos un enlace.</p>
+  <form method="post" novalidate data-validar>{% csrf_token %}{% include "componentes/campos.html" %}<button class="boton boton--ancho">Enviar enlace</button></form>
+  <p><a href="{% url 'usuarios:entrar' %}">Volver a iniciar sesión</a></p>
+</section>
+{% endblock %}

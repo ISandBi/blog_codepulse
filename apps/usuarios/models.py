@@ -70,6 +70,10 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     verificado = models.BooleanField(default=False)
     fecha_nacimiento = models.DateField("fecha de nacimiento", null=True, blank=True)
     foto = models.ForeignKey("moderacion.Foto", null=True, blank=True, editable=False, on_delete=models.SET_NULL, related_name="+")
+    # Las cuentas anteriores se consideran verificadas.
+    correo_verificado = models.BooleanField(default=True)
+    acepto_privacidad_en = models.DateTimeField(null=True, blank=True, editable=False)
+    es_moderador = models.BooleanField("moderador de la plataforma", default=False)
     busqueda = models.CharField(max_length=120, editable=False, blank=True)
     rol = models.CharField(max_length=10, choices=Rol.choices, default=Rol.LECTOR)
     fecha_registro = models.DateTimeField(default=timezone.now)
@@ -104,6 +108,10 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     @property
     def es_admin(self):
         return self.rol == Rol.ADMIN
+
+    @property
+    def puede_moderar_plataforma(self):
+        return self.es_admin or self.es_moderador
 
     @property
     def es_lector(self):

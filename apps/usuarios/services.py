@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 
 from apps.errores import ReglaDeNegocio
 
@@ -9,7 +11,9 @@ def registrar(*, email, nombre, password, alias="", fecha_nacimiento=None):
     """Registro abierto y gratuito. Toda cuenta nueva empieza como lector."""
     try:
         with transaction.atomic():
-            usuario = Usuario.objects.create_user(email=email, nombre=nombre, password=password, alias=alias, fecha_nacimiento=fecha_nacimiento)
+            usuario = Usuario.objects.create_user(email=email, nombre=nombre, password=password, alias=alias, fecha_nacimiento=fecha_nacimiento,
+                correo_verificado=not settings.VERIFICAR_CORREO, acepto_privacidad_en=timezone.now(),
+            )
     except IntegrityError:
         raise ReglaDeNegocio("Ese correo o nombre de usuario ya está en uso.") from None
     return usuario
@@ -63,3 +67,63 @@ def elegir_alias(*, usuario, alias):
         usuario.alias = alias
     usuario.alias_fijado = True
     usuario.save(update_fields=["alias", "alias_fijado"])
+
+
+def _heredar_grupos(usuario):
+    """Cada grupo propio pasa a un moderador (o al integrante más antiguo); vacío, se archiva."""
+    from apps.grupos.models import Membresia
+
+    Rol_ = Membresia.Rol
+    for propia in usuario.membresias.filter(rol=Rol_.PROPIETARIO).select_related("grupo"):
+        otros = propia.grupo.membresias.exclude(pk=propia.pk).filter(usuario__is_active=True)
+        heredero = otros.filter(rol=Rol_.MODERADOR).first() or otros.first()
+        grupo = propia.grupo
+        propia.delete()
+        if heredero:
+            heredero.rol = Rol_.PROPIETARIO
+            heredero.save(update_fields=["rol"])
+        else:
+            grupo.activo = False
+            grupo.save(update_fields=["activo"])
+
+
+@transaction.atomic
+def eliminar_cuenta(usuario):
+    """Borra los datos personales. Lo ya publicado queda firmado como «Cuenta eliminada»."""
+    from axes.models import AccessAttempt, AccessLog
+
+    from apps.menciones.models import Mencion
+    from apps.moderacion.services import borrar_fotos_de
+    from apps.publicaciones.models import Publicacion, Revision
+
+    if usuario.es_admin:
+        _exigir_otro_admin(usuario)
+    correo = usuario.email
+    _heredar_grupos(usuario)
+    borrar_fotos_de(usuario)
+    usuario.membresias.all().delete()
+    usuario.solicitudes_ingreso.all().delete()
+    usuario.solicitudes.all().delete()
+    usuario.verificaciones.all().delete()
+    Mencion.objects.filter(usuario=usuario).delete()
+    # Borradores y textos sin aprobar nunca fueron públicos.
+    Revision.objects.filter(publicacion__autor=usuario).exclude(estado="publicada").delete()
+    Publicacion.objects.filter(autor=usuario, revision_publicada__isnull=True).delete()
+    AccessAttempt.objects.filter(username=correo).delete()
+    AccessLog.objects.filter(username=correo).delete()
+
+    # El antiguo @alias queda reservado para que nadie suplante a la persona.
+    alias = f"eliminada-{usuario.pk}"
+    reservar_identificador(alias)
+    usuario.alias, usuario.alias_fijado = alias, True
+    usuario.nombre = "Cuenta eliminada"
+    usuario.email = f"eliminada-{usuario.pk}@eliminada.invalid"
+    usuario.fecha_nacimiento = None
+    usuario.foto = None
+    usuario.rol = Rol.LECTOR
+    usuario.verificado = usuario.es_moderador = usuario.is_staff = usuario.is_superuser = usuario.is_active = False
+    usuario.last_login = None
+    usuario.set_unusable_password()
+    usuario.save()
+    usuario.groups.clear()
+    usuario.user_permissions.clear()

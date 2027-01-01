@@ -12,7 +12,7 @@ from .base import PASSWORD, ConUsuarios
 
 class Registro(ConUsuarios):
     def datos(self, **extra):
-        return {"nombre": "Nuevo", "alias": "nuevo", "email": "Nuevo@X.mx", "password": PASSWORD, "fecha_nacimiento": "2000-05-10"} | extra
+        return {"nombre": "Nuevo", "alias": "nuevo", "email": "Nuevo@X.mx", "password": PASSWORD, "fecha_nacimiento": "2000-05-10", "acepto": "on"} | extra
 
     def test_registro_abierto_crea_un_lector_aunque_envie_otros_campos(self):
         datos = self.datos(rol="admin", is_staff="1", verificado="1")

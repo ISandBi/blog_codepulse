@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block titulo %}Confirma tu correo{% endblock %}
+{% block contenido %}<div class="vacio">{% include "componentes/pulso.html" %}<h1>Confirma tu correo</h1><p>Para publicar o participar, abre el enlace que enviamos a {{ user.email }}. Puedes seguir leyendo mientras tanto.</p>
+<form method="post" action="{% url 'usuarios:reenviar' %}">{% csrf_token %}<button class="boton">Enviar otra vez</button></form></div>{% endblock %}

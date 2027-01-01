@@ -1,0 +1,6 @@
+Hola:
+
+Alguien pidió restablecer la contraseña de tu cuenta de CodePulse. Para elegir una nueva, abre este enlace (vale 2 horas):
+{{ protocol }}://{{ domain }}{% url 'usuarios:restablecer' uidb64=uid token=token %}
+
+Si no fuiste tú, ignora este mensaje: tu contraseña no cambia.

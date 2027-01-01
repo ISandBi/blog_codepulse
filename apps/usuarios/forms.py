@@ -63,6 +63,9 @@ class RegistroForm(SinGroserias, forms.Form):
         help_text="Mínimo 8 caracteres, que no sean solo números.",
     )
     foto = CampoFoto(label="Foto de perfil (opcional)")
+    acepto = forms.BooleanField(
+        label="Acepto el aviso de privacidad. Si soy menor de edad, tengo permiso de mi madre, padre o tutor."
+    )
 
     def clean_alias(self):
         alias = self.cleaned_data["alias"]
@@ -104,3 +107,16 @@ class NacimientoForm(forms.Form):
 
 class AliasLimpioForm(SinGroserias, AliasForm):
     pass
+
+
+class EliminarCuentaForm(forms.Form):
+    password = forms.CharField(label="Escribe tu contraseña para confirmar", widget=forms.PasswordInput)
+
+    def __init__(self, usuario, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.usuario = usuario
+
+    def clean_password(self):
+        if not self.usuario.check_password(self.cleaned_data["password"]):
+            raise ValidationError("La contraseña no es correcta.")
+        return self.cleaned_data["password"]

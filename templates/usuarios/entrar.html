@@ -12,6 +12,6 @@
     <button class="boton boton--ancho">Iniciar sesión</button>
   </form>
   <p>¿Aún no tienes cuenta? <a href="{% url 'usuarios:registro' %}">Créala gratis</a></p>
-  <p class="ayuda">¿Olvidaste tu contraseña? Pide a un administrador que la restablezca.</p>
+  <p class="ayuda"><a href="{% url 'usuarios:recuperar' %}">¿Olvidaste tu contraseña?</a> · <a href="{% url 'privacidad' %}">Aviso de privacidad</a></p>
 </section>
 {% endblock %}
